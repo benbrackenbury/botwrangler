@@ -260,16 +260,16 @@ describe("DesktopLifecycle", () => {
         return yield* Deferred.await(relaunched);
       }).pipe(
         Effect.provide(layer),
-        Effect.provideService(HostProcess.ExecutablePath, "/opt/Botwrangler/t3code"),
+        Effect.provideService(HostProcess.ExecutablePath, "/opt/Botwrangler/botwrangler"),
         Effect.provideService(HostProcess.Arguments, [
-          "/opt/Botwrangler/t3code",
+          "/opt/Botwrangler/botwrangler",
           "--no-sandbox",
-          "T3CODE://pair?token=spent",
-          "t3code://new?prompt=hello",
+          "botwrangler://pair?token=spent",
+          "botwrangler://new?prompt=hello",
         ]),
       );
 
-      assert.deepEqual(options, { execPath: "/opt/Botwrangler/t3code", args: ["--no-sandbox"] });
+      assert.deepEqual(options, { execPath: "/opt/Botwrangler/botwrangler", args: ["--no-sandbox"] });
     }),
   );
 

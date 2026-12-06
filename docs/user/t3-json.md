@@ -21,7 +21,7 @@ Add `"$schema": "https://t3.codes/schema/t3.json"` for editor autocomplete and v
   "iconPath": "assets/logo.svg",
   "defaultThreadEnvMode": "worktree",
   "worktreeSubmodules": "top-level",
-  "worktreeSparsePatternsPath": ".t3/sparse-checkout",
+  "worktreeSparsePatternsPath": ".botwrangler/sparse-checkout",
   "ignoreRepositories": ["vendor/big"],
   "scripts": [
     {

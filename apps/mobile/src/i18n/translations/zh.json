@@ -11325,7 +11325,7 @@
     [
       "host"
     ],
-    " 上查看“设置 > 共享与访问”，或运行 `t3 connect status`。"
+    " 上查看“设置 > 共享与访问”，或运行 `botwrangler connect status`。"
   ],
   "094c2cfadc3bc34f": "请将此设备连接到互联网。Botwrangler 会自动重新连接。",
   "9efb3327a84122fa": "请稍等。Botwrangler 会自动重试。",
@@ -11353,7 +11353,7 @@
     [
       "host"
     ],
-    " 上运行 `t3 auth connect-device approve ",
+    " 上运行 `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -17045,7 +17045,7 @@
     [
       "environment"
     ],
-    " 的设置 → 共享与访问中或使用 `t3 auth pairing create` 创建配对码，然后在此输入。"
+    " 的设置 → 共享与访问中或使用 `botwrangler auth pairing create` 创建配对码，然后在此输入。"
   ],
   "7faad0b047fe4aa9": "扫描二维码",
   "b39cfcc77695cca9": "或手动输入",

@@ -3946,7 +3946,7 @@
   "1c1929d5704758d3": "Linked environments",
   "c7bf5f50c9f01bd4": "Let agents on a machine work on your other machines, and theirs on it. Turn it on for each machine. While off, nothing new starts over a link; running tasks finish.",
   "eaa192350a5a77de": "Fast worktree checkout",
-  "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
+  "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the Botwrangler home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "6bcab932555ed08c": "Reports go to the T3 team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
   "115808deb6cce3ae": "Beta: Agent feedback",
@@ -13255,7 +13255,7 @@
     [
       "host"
     ],
-    ", check Settings > Sharing & access or run `t3 connect status`."
+    ", check Settings > Sharing & access or run `botwrangler connect status`."
   ],
   "094c2cfadc3bc34f": "Connect this device to the internet. Botwrangler reconnects on its own.",
   "9efb3327a84122fa": "Wait a moment. Botwrangler retries on its own.",
@@ -13279,7 +13279,7 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": [
-    "Or run `t3 auth connect-device approve ",
+    "Or run `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -19318,7 +19318,7 @@
     [
       "environment"
     ],
-    ", in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here."
+    ", in its Settings → Sharing & access or with `botwrangler auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "Scan QR code",
   "b39cfcc77695cca9": "Or enter it",

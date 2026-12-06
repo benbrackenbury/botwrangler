@@ -13156,7 +13156,7 @@
     [
       "host"
     ],
-    " Einstellungen > Freigabe & Zugriff oder führe `t3 connect status` aus."
+    " Einstellungen > Freigabe & Zugriff oder führe `botwrangler connect status` aus."
   ],
   "094c2cfadc3bc34f": "Verbinde dieses Gerät mit dem Internet. Botwrangler verbindet sich von selbst neu.",
   "9efb3327a84122fa": "Warte einen Moment. Botwrangler versucht es von selbst erneut.",
@@ -13180,7 +13180,7 @@
     " verbunden ist, Einstellungen > Freigabe & Zugriff und genehmige dieses Gerät."
   ],
   "f3e316ff9ac84c8f": [
-    "Oder führe `t3 auth connect-device approve ",
+    "Oder führe `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -19220,7 +19220,7 @@
     [
       "environment"
     ],
-    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `t3 auth pairing create`, und gib ihn hier ein."
+    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `botwrangler auth pairing create`, und gib ihn hier ein."
   ],
   "7faad0b047fe4aa9": "QR-Code scannen",
   "b39cfcc77695cca9": "Oder gib ihn ein",

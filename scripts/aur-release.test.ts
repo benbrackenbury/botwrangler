@@ -60,7 +60,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("AUR release", 
         yield* fs.chmod(file, 0o755);
       }
       const version = nightly ? "1.2.4-nightly.20261104.1" : "1.2.3";
-      const pkgname = nightly ? "t3code-nightly-bin" : "t3code-bin";
+      const pkgname = nightly ? "botwrangler-nightly-bin" : "botwrangler-bin";
       const prefix =
         naming === "versioned" ? `Botwrangler-${version}` : nightly ? "Botwrangler-Nightly" : "Botwrangler";
       const assets = [

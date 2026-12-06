@@ -6,14 +6,14 @@ import {
 } from "./RemoteRequestHeaders.ts";
 
 const packagedPolicy: MainWindowRequestHeaderPolicy = {
-  desktopOrigin: "t3code://app",
+  desktopOrigin: "botwrangler://app",
   mainWebContentsId: 42,
   clerkFrontendApiHostname: "clerk.t3.codes",
   isDevelopment: false,
 };
 
 describe("RemoteRequestHeaders", () => {
-  it.each(["https://remote.example.com/.well-known/t3/environment"])(
+  it.each(["https://remote.example.com/.well-known/botwrangler/environment"])(
     "strips Origin and Sec-Fetch-* on outbound main-window %s requests",
     (url) => {
       const headers = stripDesktopOriginHeaders(packagedPolicy, {
@@ -21,7 +21,7 @@ describe("RemoteRequestHeaders", () => {
         webContentsId: 42,
         frame: { parent: null },
         requestHeaders: {
-          Origin: "t3code://app",
+          Origin: "botwrangler://app",
           "Sec-Fetch-Site": "cross-site",
           "Sec-Fetch-Mode": "cors",
           "Sec-Fetch-Dest": "empty",
@@ -44,7 +44,7 @@ describe("RemoteRequestHeaders", () => {
       webContentsId: 42,
       frame: null,
       requestHeaders: {
-        origin: "t3code://app",
+        origin: "botwrangler://app",
         "Sec-Fetch-Site": "cross-site",
         Upgrade: "websocket",
       },
@@ -62,7 +62,7 @@ describe("RemoteRequestHeaders", () => {
         webContentsId: 42,
         frame: { parent: null },
         requestHeaders: {
-          Origin: "t3code://app",
+          Origin: "botwrangler://app",
           "Sec-Fetch-Site": "cross-site",
         },
       });
@@ -89,7 +89,7 @@ describe("RemoteRequestHeaders", () => {
         webContentsId: 42,
         frame: { parent: {} },
         requestHeaders: {
-          Origin: "t3code://app",
+          Origin: "botwrangler://app",
           "Sec-Fetch-Site": "cross-site",
         },
       }),
@@ -101,7 +101,7 @@ describe("RemoteRequestHeaders", () => {
         webContentsId: 99,
         frame: { parent: null },
         requestHeaders: {
-          Origin: "t3code://app",
+          Origin: "botwrangler://app",
           "Sec-Fetch-Site": "cross-site",
         },
       }),
@@ -113,7 +113,7 @@ describe("RemoteRequestHeaders", () => {
         webContentsId: undefined,
         frame: null,
         requestHeaders: {
-          Origin: "t3code://app",
+          Origin: "botwrangler://app",
           "Sec-Fetch-Site": "cross-site",
         },
       }),

@@ -57,9 +57,9 @@ class MainActivity : NitroActivity() {
       if (
         url.startsWith("t3nitro://") ||
         url.startsWith("t3nitro-dev://") ||
-        url.startsWith("t3code://") ||
-        url.startsWith("t3code-dev://") ||
-        url.startsWith("t3code-preview://") ||
+        url.startsWith("botwrangler://") ||
+        url.startsWith("botwrangler-dev://") ||
+        url.startsWith("botwrangler-preview://") ||
         url.startsWith("https://app.t3.codes")
       ) {
         HybridT3Platform.handleOpenURL(url)

@@ -8,35 +8,35 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Command line
 
-Install the `t3` command to `~/.local/bin`:
+Install the `botwrangler` command to `~/.local/bin`:
 
 ```bash
 # macOS / Linux
-curl -fsSL https://t3.codes/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/benbrackenbury/botwrangler/main/scripts/install.sh | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm https://t3.codes/install.ps1 | iex
+irm https://raw.githubusercontent.com/benbrackenbury/botwrangler/main/scripts/install.ps1 | iex
 ```
 
-Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. To try once without installing, run `npx t3@latest` (requires Node.js; always runs the latest stable release).
+Set `BOTWRANGLER_CHANNEL=nightly` for nightly builds or `BOTWRANGLER_VERSION=<ver>` to pin a version. To try once without installing, run `npx botwrangler@latest` (requires Node.js; always runs the latest stable release).
 
 | Task                          | Command                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `t3` (or `t3 ./my-project`)                                             |
-| Start server without browser  | `t3 serve`                                                              |
-| Set up remote access          | `t3 up` ([Remote access](./remote-access.md))                           |
-| Run in the background         | `t3 service install` ([Background service](./background-service.md))    |
-| Update                        | `t3 update`                                                             |
-| Reclaim database space        | `t3 doctor` ([Details](./background-service.md#reclaim-database-space)) |
-| Uninstall                     | `t3 uninstall`                                                          |
+| Start server and open web app | `botwrangler` (or `botwrangler ./my-project`)                                    |
+| Start server without browser  | `botwrangler serve`                                                              |
+| Set up remote access          | `botwrangler up` ([Remote access](./remote-access.md))                           |
+| Run in the background         | `botwrangler service install` ([Background service](./background-service.md))    |
+| Update                        | `botwrangler update`                                                             |
+| Reclaim database space        | `botwrangler doctor` ([Details](./background-service.md#reclaim-database-space)) |
+| Uninstall                     | `botwrangler uninstall`                                                          |
 
-If `t3` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+If `botwrangler` reports a server is already running, connect with `botwrangler pair` or pass a separate `--base-dir`. Run `botwrangler --help` for all commands.
 
 ### Intel Macs
 
-There is no standalone `t3` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](https://github.com/pingdotgg/t3code/blob/main/docs/operations/00_development.md#first-checkout)):
+There is no standalone `botwrangler` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](https://github.com/pingdotgg/t3code/blob/main/docs/operations/00_development.md#first-checkout)):
 
 ```bash
 git clone https://github.com/pingdotgg/t3code
@@ -57,13 +57,13 @@ Download from [GitHub Releases](https://github.com/pingdotgg/t3code/releases) or
 | Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`     |
 
 - **Linux AppImage**: `chmod +x ./Botwrangler-*.AppImage && ./Botwrangler-*.AppImage` (x86_64 and ARM64). `.deb` self-updates with a password prompt; update AUR packages via your AUR helper (`yay -Syu`).
-- **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `t3` is included). Update via Nix rather than the in-app updater.
+- **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `botwrangler` is included). Update via Nix rather than the in-app updater.
 
-### The `t3` command
+### The `botwrangler` command
 
-The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+The desktop app bundles `botwrangler` and sets it up on first launch (manage anytime under **Settings → About → botwrangler command**). Use **Add to PATH** if needed, then open a new terminal.
 
-- **Open a folder in the running desktop app**: Run `t3 app` (or `t3 app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
+- **Open a folder in the running desktop app**: Run `botwrangler app` (or `botwrangler app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 
 ### Windows Subsystem for Linux
 
@@ -103,21 +103,21 @@ Open **Settings → Providers** (web or desktop), select the environment, and en
 If a working CLI times out during Botwrangler's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
 
 ```bash
-T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
+BOTWRANGLER_CODEX_PROBE_TIMEOUT_MS=60000 BOTWRANGLER_CLAUDE_PROBE_TIMEOUT_MS=60000 botwrangler serve
 ```
 
 | Provider     | Environment variable                   |
 | ------------ | -------------------------------------- |
-| Codex        | `T3CODE_CODEX_PROBE_TIMEOUT_MS`        |
-| Claude       | `T3CODE_CLAUDE_PROBE_TIMEOUT_MS`       |
-| Grok Build   | `T3CODE_CURSOR_PROBE_TIMEOUT_MS`       |
-| Antigravity  | `T3CODE_ANTIGRAVITY_PROBE_TIMEOUT_MS`  |
-| Kiro         | `T3CODE_KIRO_PROBE_TIMEOUT_MS`         |
-| fx           | `T3CODE_FX_PROBE_TIMEOUT_MS`           |
-| Pi           | `T3CODE_PI_PROBE_TIMEOUT_MS`           |
-| Muse Code    | `T3CODE_MUSE_PROBE_TIMEOUT_MS`         |
-| OpenCode     | `T3CODE_OPENCODE_PROBE_TIMEOUT_MS`     |
-| ACP Registry | `T3CODE_ACP_REGISTRY_PROBE_TIMEOUT_MS` |
+| Codex        | `BOTWRANGLER_CODEX_PROBE_TIMEOUT_MS`        |
+| Claude       | `BOTWRANGLER_CLAUDE_PROBE_TIMEOUT_MS`       |
+| Grok Build   | `BOTWRANGLER_CURSOR_PROBE_TIMEOUT_MS`       |
+| Antigravity  | `BOTWRANGLER_ANTIGRAVITY_PROBE_TIMEOUT_MS`  |
+| Kiro         | `BOTWRANGLER_KIRO_PROBE_TIMEOUT_MS`         |
+| fx           | `BOTWRANGLER_FX_PROBE_TIMEOUT_MS`           |
+| Pi           | `BOTWRANGLER_PI_PROBE_TIMEOUT_MS`           |
+| Muse Code    | `BOTWRANGLER_MUSE_PROBE_TIMEOUT_MS`         |
+| OpenCode     | `BOTWRANGLER_OPENCODE_PROBE_TIMEOUT_MS`     |
+| ACP Registry | `BOTWRANGLER_ACP_REGISTRY_PROBE_TIMEOUT_MS` |
 
 ## Next steps
 

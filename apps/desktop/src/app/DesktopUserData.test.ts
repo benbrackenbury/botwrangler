@@ -6,15 +6,15 @@ import * as Path from "effect/Path";
 
 import { clearStaleGpuCaches, resolveUserDataPath } from "./DesktopUserData.ts";
 
-it.effect.each(["t3code", "Botwrangler (Alpha)"])(
+it.effect.each(["Botwrangler (Alpha)"])(
   "preserves Windows credential keys from %s without copying browser databases",
   (sourceName) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-v2-profile-" });
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "botwrangler-v2-profile-" });
       const source = path.join(directory, sourceName);
-      const destination = path.join(directory, "t3code-v2");
+      const destination = path.join(directory, "botwrangler");
       const state = '{"os_crypt":{"encrypted_key":"test-encrypted-key"}}';
       yield* fs.makeDirectory(path.join(directory, "Botwrangler (Alpha)"), { recursive: true });
       yield* fs.makeDirectory(path.join(source, "IndexedDB"), { recursive: true });
@@ -56,7 +56,7 @@ it.effect.each([{ profile: "written by Electron 44.10.0", marker: "44.10.0" }])(
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const userDataPath = yield* fs.makeTempDirectoryScoped({ prefix: "t3-v2-gpu-cache-" });
+      const userDataPath = yield* fs.makeTempDirectoryScoped({ prefix: "botwrangler-v2-gpu-cache-" });
       for (const name of gpuCacheDirectories) {
         yield* fs.makeDirectory(path.join(userDataPath, name), { recursive: true });
         yield* fs.writeFileString(path.join(userDataPath, name, "data_0"), "44.10.0 shaders");

@@ -1,14 +1,14 @@
 {
-  "name": "t3",
+  "name": "botwrangler",
   "version": "0.1.14",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/pingdotgg/t3code",
+    "url": "https://github.com/benbrackenbury/botwrangler",
     "directory": "apps/server"
   },
   "bin": {
-    "t3": "./dist/bin.mjs"
+    "botwrangler": "./dist/bin.mjs"
   },
   "files": [
     "dist"

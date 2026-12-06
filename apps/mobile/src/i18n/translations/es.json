@@ -13284,7 +13284,7 @@
     [
       "host"
     ],
-    ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."
+    ", revisa Ajustes > Compartir y acceso o ejecuta `botwrangler connect status`."
   ],
   "094c2cfadc3bc34f": "Conecta este dispositivo a internet. Botwrangler se vuelve a conectar solo.",
   "9efb3327a84122fa": "Espera un momento. Botwrangler lo reintenta solo.",
@@ -13308,7 +13308,7 @@
     ", abre Ajustes > Compartir y acceso y aprueba este dispositivo."
   ],
   "f3e316ff9ac84c8f": [
-    "O ejecuta `t3 auth connect-device approve ",
+    "O ejecuta `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -19353,7 +19353,7 @@
     [
       "environment"
     ],
-    ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."
+    ", en sus Ajustes → Compartir y acceso o con `botwrangler auth pairing create`, e introdúcelo aquí."
   ],
   "7faad0b047fe4aa9": "Escanear código QR",
   "b39cfcc77695cca9": "O introdúcelo",

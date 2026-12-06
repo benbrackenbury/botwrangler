@@ -65,7 +65,7 @@
   "8123d3e392310a3f": "今回の起動では Windows バックエンドを使用し、次回アプリの起動時に WSL を再試行します。",
   "1d2cdba7f33a334f": "WSL バックエンドを起動できませんでした",
   "61a1b0e9251a680d": "Botwrangler を開けるように Windows バックエンドに切り替えます。WSL ディストリビューションを修正したら、設定 > 共有とアクセスで WSL バックエンドを再度有効にしてください。",
-  "d8c38bc371bb6564": "バックグラウンドサービスなどの別の Botwrangler サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`t3 update` を試してください。古いランチャーが更新できない場合は、`t3 service uninstall` を実行し、必要に応じて最新の CLI から `t3 service install` で再インストールしてください。`t3` がない、または古い場合は `npx t3@latest` を使い、各コマンドにサービスの T3 ホームを指定した `--base-dir` を渡してください。その後、Botwrangler を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
+  "d8c38bc371bb6564": "バックグラウンドサービスなどの別の Botwrangler サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`botwrangler update` を試してください。古いランチャーが更新できない場合は、`botwrangler service uninstall` を実行し、必要に応じて最新の CLI から `botwrangler service install` で再インストールしてください。`botwrangler` がない、または古い場合は `npx botwrangler@latest` を使い、各コマンドにサービスの T3 ホームを指定した `--base-dir` を渡してください。その後、Botwrangler を開き直してください。別の BOTWRANGLER_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
   "47ec96e86153a8d1": [
     "Botwrangler のバックグラウンドサービスがこの T3 ホームを使用しています (PID ",
     [
@@ -79,7 +79,7 @@
     [
       "version"
     ],
-    ")。この T3 ホームを指定した `--base-dir` を付けて `t3 service uninstall` で停止し、Botwrangler を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。この T3 ホームを指定した `--base-dir` を付けて `botwrangler service uninstall` で停止し、Botwrangler を開き直してください。別の BOTWRANGLER_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "82d5dc73dba027b6": [
     "Botwrangler のバックグラウンドサービスがこの T3 ホームを使用しています (PID ",
@@ -90,10 +90,10 @@
     [
       "port"
     ],
-    ")。この T3 ホームを指定した `--base-dir` を付けて `t3 service uninstall` で停止し、Botwrangler を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。この T3 ホームを指定した `--base-dir` を付けて `botwrangler service uninstall` で停止し、Botwrangler を開き直してください。別の BOTWRANGLER_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "6d3c0c5fc996171a": [
-    "別の Botwrangler サーバー (`t3 serve` や SSH 経由で起動したものなど) がこの T3 ホームを使用しています (PID ",
+    "別の Botwrangler サーバー (`botwrangler serve` や SSH 経由で起動したものなど) がこの T3 ホームを使用しています (PID ",
     [
       "pid"
     ],
@@ -105,10 +105,10 @@
     [
       "version"
     ],
-    ")。別のマシンの Botwrangler アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、Botwrangler を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。別のマシンの Botwrangler アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、Botwrangler を開き直してください。別の BOTWRANGLER_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "890e61fb80734766": [
-    "別の Botwrangler サーバー (`t3 serve` や SSH 経由で起動したものなど) がこの T3 ホームを使用しています (PID ",
+    "別の Botwrangler サーバー (`botwrangler serve` や SSH 経由で起動したものなど) がこの T3 ホームを使用しています (PID ",
     [
       "pid"
     ],
@@ -116,7 +116,7 @@
     [
       "port"
     ],
-    ")。別のマシンの Botwrangler アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、Botwrangler を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。別のマシンの Botwrangler アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、Botwrangler を開き直してください。別の BOTWRANGLER_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "90ccaf218f2b1927": "画面収録を設定",
   "bec9cd92b8557fb9": "アクセシビリティを設定",

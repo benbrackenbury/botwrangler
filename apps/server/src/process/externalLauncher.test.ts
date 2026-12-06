@@ -572,7 +572,7 @@ it.effect.skipIf(windowsHost)(
         yield* fileSystem.chmod(filePath, 0o755);
       }
 
-      const target = "/home/t3/workspace [draft]/author's ‘$media/clip|draft.mp4";
+      const target = "/home/botwrangler/workspace [draft]/author's ‘$media/clip|draft.mp4";
       let spawned: ChildProcess.StandardCommand | undefined;
       const result = yield* Effect.gen(function* () {
         const launcher = yield* ExternalLauncher.ExternalLauncher;
@@ -607,11 +607,11 @@ it.effect.skipIf(windowsHost)(
       assert.include(decodedCommand, "'Directory', 'Folder'");
       assert.include(
         decodedCommand,
-        "Invoke-Item -LiteralPath '\\\\wsl.localhost\\Ubuntu-24.04\\home\\t3\\workspace [draft]\\author''s ‘‘$media'",
+        "Invoke-Item -LiteralPath '\\\\wsl.localhost\\Ubuntu-24.04\\home\\botwrangler\\workspace [draft]\\author''s ‘‘$media'",
       );
       assert.include(
         decodedCommand,
-        "'\\\\wsl.localhost\\Ubuntu-24.04\\home\\t3\\workspace [draft]\\author''s ‘‘$media\\clip|draft.mp4'",
+        "'\\\\wsl.localhost\\Ubuntu-24.04\\home\\botwrangler\\workspace [draft]\\author''s ‘‘$media\\clip|draft.mp4'",
       );
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
@@ -652,7 +652,7 @@ it.effect.each([
       return yield* launcher
         .launchEditor({
           editor: "file-manager",
-          cwd: "C:/Users/t3/my project/a,b.ts",
+          cwd: "C:/Users/botwrangler/my project/a,b.ts",
           reveal: true,
         })
         .pipe(Effect.exit);
@@ -664,7 +664,7 @@ it.effect.each([
         layerTest({
           platform: "win32",
           env: { PATH: binDir, PATHEXT: ".COM;.EXE;.BAT;.CMD", SYSTEMROOT: "C:\\Windows" },
-          existingPaths: ["C:/Users/t3/my project/a,b.ts"],
+          existingPaths: ["C:/Users/botwrangler/my project/a,b.ts"],
           onSpawn: (command) => spawned.push(command),
           spawnResult: (command) =>
             !command.command.endsWith("reg.exe")
@@ -684,7 +684,7 @@ it.effect.each([
     if (native) {
       assert.isTrue(Exit.isSuccess(exit));
       assert.deepEqual(verbatim, [
-        ["C:\\Windows\\explorer.exe", ['/select,"C:\\Users\\t3\\my project\\a,b.ts"']],
+        ["C:\\Windows\\explorer.exe", ['/select,"C:\\Users\\botwrangler\\my project\\a,b.ts"']],
       ]);
     } else {
       assert.deepEqual(verbatim, []);

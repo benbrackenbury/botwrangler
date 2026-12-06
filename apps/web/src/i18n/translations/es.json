@@ -5907,7 +5907,7 @@
     [
       "host"
     ],
-    ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."
+    ", revisa Ajustes > Compartir y acceso o ejecuta `botwrangler connect status`."
   ],
   "094c2cfadc3bc34f": "Conecta este dispositivo a internet. Botwrangler se vuelve a conectar solo.",
   "9efb3327a84122fa": "Espera un momento. Botwrangler lo reintenta solo.",
@@ -5931,7 +5931,7 @@
     ", abre Ajustes > Compartir y acceso y aprueba este dispositivo."
   ],
   "f3e316ff9ac84c8f": [
-    "O ejecuta `t3 auth connect-device approve ",
+    "O ejecuta `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -13134,14 +13134,14 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "botwrangler"
     },
     ". Si no se encuentra",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "botwrangler"
     },
     " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
   ],
@@ -16478,7 +16478,7 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "botwrangler auth pairing create"
     },
     " en esta máquina."
   ],
@@ -20894,7 +20894,7 @@
   "c246e33dafd359cc": "Añadir",
   "6e9c8c936d00accd": "Solicitud de autorización",
   "574d77de110f6229": "Este enlace de conexión está incompleto",
-  "44a4ac4b96c80f53": "Al enlace le falta su solicitud de autorización. Vuelve a ejecutar `t3 connect` en tu terminal y abre la URL que se acaba de imprimir.",
+  "44a4ac4b96c80f53": "Al enlace le falta su solicitud de autorización. Vuelve a ejecutar `botwrangler connect` en tu terminal y abre la URL que se acaba de imprimir.",
   "07f8d431b51259fc": "Autorización del navegador",
   "4875506ed308b0d1": "Conectando tu terminal",
   "1bde34f41322fad2": "Redirigiendo para autorizar T3 Connect para tu CLI…",
@@ -23303,7 +23303,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "botwrangler"
     },
     "."
   ],
@@ -23312,7 +23312,7 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "botwrangler"
     },
     " desde cualquier terminal. Añade una línea a",
     " ",
@@ -26442,7 +26442,7 @@
     [
       "environment"
     ],
-    ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."
+    ", en sus Ajustes → Compartir y acceso o con `botwrangler auth pairing create`, e introdúcelo aquí."
   ],
   "b8202934a70c3f04": "Empareja otro entorno con este cliente.",
   "6376c778fad07067": "Introduce un host de backend y un código de emparejamiento.",
@@ -27154,7 +27154,7 @@
     ],
     " se ejecuta primero en una terminal nueva. Quítalo para usar el de Botwrangler."
   ],
-  "500aaaa99af8928c": "Ejecuta la CLI de Botwrangler como `t3` desde cualquier terminal.",
+  "500aaaa99af8928c": "Ejecuta la CLI de Botwrangler como `botwrangler` desde cualquier terminal.",
   "497204e7b2dfae2d": [
     "Instalado en ",
     [
@@ -27185,7 +27185,7 @@
     [
       "path"
     ],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `botwrangler`."
   ],
   "9fcba6ab75be131d": "Quitar",
   "5a7141d30e272792": "Instalar",
@@ -29582,7 +29582,7 @@
     ],
     " con acceso total, así que obtiene el código de emparejamiento. No hay que pegar ningún código."
   ],
-  "d7417ba9f3a49bf5": "Desde Compartir y acceso allí, o t3 pair",
+  "d7417ba9f3a49bf5": "Desde Compartir y acceso allí, o botwrangler pair",
   "6cb06b0b48367329": [
     "Vincular también ",
     [
@@ -31248,8 +31248,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
   "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
   "fecead165d17a845": "T3 Connect no está sincronizado. Este entorno solo está vinculado para publicar la actividad de agentes, así que otros dispositivos no pueden conectarse. Activa T3 Connect para repararlo.",
-  "96c9afd98d0a44c0": "Este entorno se quitó de T3 Connect. Ejecuta `t3 connect link` en el host para volver a vincularlo.",
-  "5a664a8fb10b66ae": "Ejecuta `t3 connect link` en el host y después reinicia Botwrangler allí.",
+  "96c9afd98d0a44c0": "Este entorno se quitó de T3 Connect. Ejecuta `botwrangler connect link` en el host para volver a vincularlo.",
+  "5a664a8fb10b66ae": "Ejecuta `botwrangler connect link` en el host y después reinicia Botwrangler allí.",
   "6e2e0ba1e1976ebf": "Inicia sesión para enviar la actividad a las notificaciones móviles y a las Actividades en directo.",
   "ca17332d83eb1bd3": "Envía la actividad a las notificaciones móviles y a las Actividades en directo sin T3 Connect.",
   "d7034d415686736e": "Publicar la actividad de agentes en los clientes móviles",
@@ -34989,7 +34989,7 @@
   "87826b0c9c56666e": "ocultar llamadas a herramientas comandos ediciones búsquedas registro de trabajo actividad chat silencioso zen solo respuestas finales",
   "c5fe746ec731243f": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador voz anunciar leer en voz alta mensajes actividad pasos",
   "6a6e92b79568d715": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador título de ventana título de pestaña alt tab barra de tareas estado del hilo orden en curso aprobación",
-  "88a0f175a2ee5030": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
+  "88a0f175a2ee5030": "beta compartir invitado invitar enlace compañero ver botwrangler connect túnel",
   "5100b41c18d510a4": "beta vincular otra máquina vps agentes pares trabajar allí delegar",
   "250a9fc4b7e8bbda": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
   "ad9c3407cab83d7a": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
@@ -35127,15 +35127,15 @@
   "8e35418e7d8df684": "túnel gestionado nube otros dispositivos remoto túneles límite t3 chat",
   "cbd886a9eb4918dc": "URL de MCP",
   "7d0153532b939385": "agentes externos chatgpt claude codex alojado bot oauth servidor dirección copiar",
-  "837fdf5088c8882a": "t3 connect dispositivos aprobar denegar confiar revocar código de emparejamiento seguridad cuenta",
+  "837fdf5088c8882a": "botwrangler connect dispositivos aprobar denegar confiar revocar código de emparejamiento seguridad cuenta",
   "8ff171e5aaff7018": "Retener webhooks sin conexión",
-  "60669bf712200346": "webhook automatizaciones sin conexión cola buzón t3 connect",
+  "60669bf712200346": "webhook automatizaciones sin conexión cola buzón botwrangler connect",
   "2871d7ead7da3488": "móvil notificaciones push actividades en directo live activities nube túnel",
   "918229b38ab2c831": "Túnel de vista previa",
   "f3ad6fb1c4a347e5": "localhost loopback reenvío de puertos abrir en este dispositivo pestañas navegador transmitir seguridad port forwarding",
   "c9830652a255727f": "conexiones servidor backend local remoto acceso administrativo permisos ámbito enlaces de emparejamiento código qr clientes autorizados sesiones revocar endpoint",
   "7a08bf5ecf7df3eb": "vincular par otra máquina vps agentes trabajar allí traspaso código de emparejamiento",
-  "e20f0878193be8ee": "añadir emparejar backend host código ssh config agente túnel guardado t3 connect",
+  "e20f0878193be8ee": "añadir emparejar backend host código ssh config agente túnel guardado botwrangler connect",
   "4bfcc5874edbfbc4": "Equilibrio de carga",
   "71d313d6073a3f20": "automático máquina entorno recursos cpu memoria capacidad preferencia peso proyectos compartidos",
   "27c0cd860622936f": "Compartir pull requests",

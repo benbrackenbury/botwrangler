@@ -48,7 +48,7 @@ export async function runCliCommand() {
       import("effect/cli"),
       import("../package.json", { with: { type: "json" } }),
     ]);
-    Command.run(Command.make("t3"), { version: packageJson.default.version }).pipe(
+    Command.run(Command.make("botwrangler"), { version: packageJson.default.version }).pipe(
       Effect.provide(NodeServices.layer),
       NodeRuntime.runMain,
     );
@@ -59,7 +59,7 @@ export async function runCliCommand() {
     attachConsoleStdin();
     const importStart = performance.now();
     const { runCli } = await import("./binCli.ts");
-    if (process.env.T3CODE_STARTUP_PROFILE_DIR) {
+    if (process.env.BOTWRANGLER_STARTUP_PROFILE_DIR) {
       performance.measure("server.import.binCli", { start: importStart });
     }
     runCli();

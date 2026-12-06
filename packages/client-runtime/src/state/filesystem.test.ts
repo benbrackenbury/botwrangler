@@ -60,10 +60,10 @@ describe("filesystem read access", () => {
 
 describe("filesystem browse model", () => {
   it("derives the browse target and navigation state", () => {
-    expect(getFilesystemBrowsePath("~/projects/t3")).toEqual({
+    expect(getFilesystemBrowsePath("~/projects/botwrangler")).toEqual({
       isBrowsing: true,
       directoryPath: "~/projects/",
-      filterQuery: "t3",
+      filterQuery: "botwrangler",
       parentPath: "~/",
       canBrowseUp: true,
     });
@@ -104,7 +104,7 @@ describe("filesystem browse model", () => {
     });
     expect(getFilesystemBrowseTabCompletion([], "x")).toBeNull();
     // The list also shows substring and fuzzy matches; Tab completes only the typed name.
-    expect(getFilesystemBrowseTabCompletion([entry("t3code"), entry("my-t3code")], "t3")).toEqual({
+    expect(getFilesystemBrowseTabCompletion([entry("t3code"), entry("my-t3code")], "botwrangler")).toEqual({
       name: "t3code",
       isComplete: true,
     });
@@ -160,7 +160,7 @@ describe("browse navigation", () => {
 });
 
 describe("browse entry filtering", () => {
-  const entries = ["my-t3code", "t3code", "cotton", "T3Code-old", ".t3", "docs"].map((name) => ({
+  const entries = ["my-t3code", "t3code", "cotton", "T3Code-old", ".botwrangler", "docs"].map((name) => ({
     name,
     fullPath: `~/code/${name}`,
   }));

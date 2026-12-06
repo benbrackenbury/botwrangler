@@ -67,7 +67,7 @@
   "8123d3e392310a3f": "Botwrangler använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "61a1b0e9251a680d": "Faller tillbaka på Windows-backend så att Botwrangler kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
-  "d8c38bc371bb6564": "En annan Botwrangler-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens T3-hemkatalog till varje kommando. Öppna sedan Botwrangler igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "d8c38bc371bb6564": "En annan Botwrangler-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `botwrangler update`. Om den äldre startaren inte kan uppdatera kör du `botwrangler service uninstall` och installerar eventuellt om med `botwrangler service install` från ett aktuellt CLI. Använd `npx botwrangler@latest` om `botwrangler` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens T3-hemkatalog till varje kommando. Öppna sedan Botwrangler igen. Du kan också ange en separat BOTWRANGLER_HOME och parkoppla med servern som körs.",
   "47ec96e86153a8d1": [
     "Botwranglers bakgrundstjänst använder den här T3-hemkatalogen (PID ",
     [
@@ -81,7 +81,7 @@
     [
       "version"
     ],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Botwrangler igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `botwrangler service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Botwrangler igen. Du kan också ange en separat BOTWRANGLER_HOME och parkoppla med servern som körs."
   ],
   "82d5dc73dba027b6": [
     "Botwranglers bakgrundstjänst använder den här T3-hemkatalogen (PID ",
@@ -92,10 +92,10 @@
     [
       "port"
     ],
-    "). Stoppa den med `t3 service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Botwrangler igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `botwrangler service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Botwrangler igen. Du kan också ange en separat BOTWRANGLER_HOME och parkoppla med servern som körs."
   ],
   "6d3c0c5fc996171a": [
-    "En annan Botwrangler-server (till exempel `t3 serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+    "En annan Botwrangler-server (till exempel `botwrangler serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
     [
       "pid"
     ],
@@ -107,10 +107,10 @@
     [
       "version"
     ],
-    "). Om en Botwrangler-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Botwrangler igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Om en Botwrangler-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Botwrangler igen. Du kan också ange en separat BOTWRANGLER_HOME och parkoppla med servern som körs."
   ],
   "890e61fb80734766": [
-    "En annan Botwrangler-server (till exempel `t3 serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+    "En annan Botwrangler-server (till exempel `botwrangler serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
     [
       "pid"
     ],
@@ -118,7 +118,7 @@
     [
       "port"
     ],
-    "). Om en Botwrangler-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Botwrangler igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Om en Botwrangler-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Botwrangler igen. Du kan också ange en separat BOTWRANGLER_HOME och parkoppla med servern som körs."
   ],
   "90ccaf218f2b1927": "Konfigurera skärminspelning",
   "bec9cd92b8557fb9": "Konfigurera hjälpmedel",

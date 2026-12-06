@@ -11245,7 +11245,7 @@
     [
       "host"
     ],
-    "에서 설정 > 공유 및 액세스를 확인하거나 `t3 connect status`를 실행하세요."
+    "에서 설정 > 공유 및 액세스를 확인하거나 `botwrangler connect status`를 실행하세요."
   ],
   "094c2cfadc3bc34f": "이 기기를 인터넷에 연결하세요. Botwrangler가 자동으로 다시 연결합니다.",
   "9efb3327a84122fa": "잠시 기다리세요. Botwrangler가 자동으로 다시 시도합니다.",
@@ -11271,7 +11271,7 @@
     [
       "host"
     ],
-    "에서 `t3 auth connect-device approve ",
+    "에서 `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -16949,7 +16949,7 @@
     [
       "environment"
     ],
-    "의 설정 → 공유 및 액세스에서 또는 `t3 auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
+    "의 설정 → 공유 및 액세스에서 또는 `botwrangler auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
   ],
   "7faad0b047fe4aa9": "QR 코드 스캔",
   "b39cfcc77695cca9": "또는 직접 입력",

@@ -28,7 +28,7 @@ const deletionNoticeText = `Your Botwrangler account has been deleted.
 
 Our systems: we've deleted your T3 Connect account, linked environments and tunnels, and registered phones and notification settings. Usage data and logs linked to your account, and our backups, are deleted within 30 days.
 
-Your devices: uninstalling Botwrangler doesn't remove its data from your computer. To remove your threads, projects and settings, uninstall the app and delete the .t3 folder in your home folder. On a phone, deleting the app removes its data.
+Your devices: uninstalling Botwrangler doesn't remove its data from your computer. To remove your threads, projects and settings, uninstall the app and delete the .botwrangler folder in your home folder. On a phone, deleting the app removes its data.
 
 Didn't delete your account, or have a question? Reply to this email or write to ${ACCOUNT_EMAIL_REPLY_TO}.
 
@@ -78,7 +78,7 @@ const deletionNoticeHtml = `<!doctype html>
                   <tr>
                     <td style="padding:22px 24px;">
                       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#6e9bfb;">Your devices</p>
-                      <p style="margin:0;font-size:15px;line-height:1.6;color:#f1f3f7;">Uninstalling Botwrangler doesn't remove its data from your computer. To remove your threads, projects and settings, uninstall the app <strong style="font-weight:650;">and</strong> delete the <span style="white-space:nowrap;font-weight:650;">.t3</span> folder in your home folder.</p>
+                      <p style="margin:0;font-size:15px;line-height:1.6;color:#f1f3f7;">Uninstalling Botwrangler doesn't remove its data from your computer. To remove your threads, projects and settings, uninstall the app <strong style="font-weight:650;">and</strong> delete the <span style="white-space:nowrap;font-weight:650;">.botwrangler</span> folder in your home folder.</p>
                       <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:#a3a3a3;">On a phone, deleting the app removes its data.</p>
                     </td>
                   </tr>

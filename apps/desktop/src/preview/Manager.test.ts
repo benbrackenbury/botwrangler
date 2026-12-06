@@ -146,12 +146,12 @@ const layerBrowserSession = Layer.succeed(
   }),
 );
 
-const environmentLayer = (browserArtifactsDir = "/tmp/t3/dev/browser-artifacts") =>
+const environmentLayer = (browserArtifactsDir = "/tmp/botwrangler/dev/browser-artifacts") =>
   Layer.succeed(
     DesktopEnvironment.DesktopEnvironment,
     DesktopEnvironment.DesktopEnvironment.of({
       browserArtifactsDir,
-      dirname: "/tmp/t3/desktop",
+      dirname: "/tmp/botwrangler/desktop",
       path: {
         join: (...parts: ReadonlyArray<string>) => parts.join("/"),
       },
@@ -2413,19 +2413,19 @@ describe("PreviewManager", () => {
   effectIt.effect("reveals only files inside the configured browser artifact directory", () =>
     withManager((manager) =>
       Effect.gen(function* () {
-        yield* manager.revealArtifact("/tmp/t3/dev/browser-artifacts/browser-screenshot-test.png");
+        yield* manager.revealArtifact("/tmp/botwrangler/dev/browser-artifacts/browser-screenshot-test.png");
 
         expect(showItemInFolder).toHaveBeenCalledWith(
-          "/tmp/t3/dev/browser-artifacts/browser-screenshot-test.png",
+          "/tmp/botwrangler/dev/browser-artifacts/browser-screenshot-test.png",
         );
-        const exit = yield* Effect.exit(manager.revealArtifact("/tmp/t3/dev/settings.json"));
+        const exit = yield* Effect.exit(manager.revealArtifact("/tmp/botwrangler/dev/settings.json"));
         expect(Exit.isFailure(exit)).toBe(true);
         if (Exit.isSuccess(exit)) return;
         const error = Option.getOrThrow(Cause.findErrorOption(exit.cause));
         expect(error).toMatchObject({
           _tag: "PreviewArtifactPathOutsideDirectoryError",
-          artifactPath: "/tmp/t3/dev/settings.json",
-          artifactDirectory: "/tmp/t3/dev/browser-artifacts",
+          artifactPath: "/tmp/botwrangler/dev/settings.json",
+          artifactDirectory: "/tmp/botwrangler/dev/browser-artifacts",
         });
         expect("cause" in error).toBe(false);
       }),

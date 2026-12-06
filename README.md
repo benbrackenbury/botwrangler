@@ -40,7 +40,7 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ## Install
 
-Desktop installers, store listings, and the `t3` CLI below are the upstream T3 Code builds. This repository is the Botwrangler source. [Build from source](./docs/operations/00_development.md#first-checkout) if you want this fork.
+Desktop installers and store listings below are the upstream T3 Code builds. This repository is the Botwrangler source. It uses `~/.botwrangler` and the `botwrangler` command, so it can sit next to a T3 Code install. [Build from source](./docs/operations/00_development.md#first-checkout) if you want this fork.
 
 ### Desktop app
 
@@ -56,19 +56,9 @@ Desktop installers, store listings, and the `t3` CLI below are the upstream T3 C
 
 ### Command line
 
-This installs the `t3` command. Run `t3` to start the server and open the web app.
+This repository's CLI is `botwrangler`. It stores data in `~/.botwrangler`, so it does not share state with T3 Code's `t3` command (`~/.t3`).
 
-```bash
-curl -fsSL https://t3.codes/install.sh | sh
-```
-
-On Windows, in PowerShell:
-
-```powershell
-irm https://t3.codes/install.ps1 | iex
-```
-
-To try it once without an install, run `npx t3@latest`.
+[Build from source](./docs/operations/00_development.md#first-checkout) until this fork publishes its own installers. Do not run the T3 Code install script if you want Botwrangler: that still installs `t3` into `~/.t3`.
 
 ### Phone
 

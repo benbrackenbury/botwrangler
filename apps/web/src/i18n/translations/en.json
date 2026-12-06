@@ -5899,7 +5899,7 @@
     [
       "host"
     ],
-    ", check Settings > Sharing & access or run `t3 connect status`."
+    ", check Settings > Sharing & access or run `botwrangler connect status`."
   ],
   "094c2cfadc3bc34f": "Connect this device to the internet. Botwrangler reconnects on its own.",
   "9efb3327a84122fa": "Wait a moment. Botwrangler retries on its own.",
@@ -5923,7 +5923,7 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": [
-    "Or run `t3 auth connect-device approve ",
+    "Or run `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -13128,14 +13128,14 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "botwrangler"
     },
     ". If",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "botwrangler"
     },
     " is not found after installing, add the folder the installer names to your PATH."
   ],
@@ -13871,7 +13871,7 @@
     [
       "command"
     ],
-    "` using the same subcommand and options. This does not update an installed t3 command."
+    "` using the same subcommand and options. This does not update an installed botwrangler command."
   ],
   "bb3c0629dd10fa7b": "Could not copy update command",
   "4b6b221ccd84cc88": [
@@ -16274,8 +16274,8 @@
   "1b97c33e42a717f1": "The draft's environment is unavailable for transcript cleanup.",
   "1db011556ef33d67": "The original transcript was added.",
   "6efe47ed9a984825": "Transcript cleanup failed",
-  "148bdf408bc16284": "The t3 command is unavailable.",
-  "1fd1fd941607f813": "Failed to load the t3 command state.",
+  "148bdf408bc16284": "The botwrangler command is unavailable.",
+  "1fd1fd941607f813": "Failed to load the botwrangler command state.",
   "9b0bc9933df21dd0": "Desktop network access is unavailable.",
   "cd762e21e23327b2": "Failed to load desktop server exposure state.",
   "fdc822182cb2f080": "Failed to load advertised desktop endpoints.",
@@ -16455,7 +16455,7 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "botwrangler auth pairing create"
     },
     " on this machine."
   ],
@@ -20875,7 +20875,7 @@
   "c246e33dafd359cc": "Add",
   "6e9c8c936d00accd": "Authorization request",
   "574d77de110f6229": "This connect link is incomplete",
-  "44a4ac4b96c80f53": "The link is missing its authorization request. Re-run `t3 connect` in your terminal and open the freshly printed URL.",
+  "44a4ac4b96c80f53": "The link is missing its authorization request. Re-run `botwrangler connect` in your terminal and open the freshly printed URL.",
   "07f8d431b51259fc": "Browser authorization",
   "4875506ed308b0d1": "Connecting your terminal",
   "1bde34f41322fad2": "Redirecting to authorize T3 Connect for your CLI…",
@@ -23281,7 +23281,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "botwrangler"
     },
     "."
   ],
@@ -23290,7 +23290,7 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "botwrangler"
     },
     " from any terminal. Adds one line to",
     " ",
@@ -26432,7 +26432,7 @@
     [
       "environment"
     ],
-    ", in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here."
+    ", in its Settings → Sharing & access or with `botwrangler auth pairing create`, and enter it here."
   ],
   "b8202934a70c3f04": "Pair another environment to this client.",
   "6376c778fad07067": "Enter a backend host and pairing code.",
@@ -27137,13 +27137,13 @@
   "53d25c6a8148e181": "Could not remove t3",
   "c5e4d388ae5d901d": "Could not add t3 to PATH",
   "cdfffe1f74decabb": [
-    "Another t3 at ",
+    "Another botwrangler at ",
     [
       "path"
     ],
     " runs first in a new terminal. Remove it to use Botwrangler's."
   ],
-  "500aaaa99af8928c": "Run Botwrangler's CLI as `t3` from any terminal.",
+  "500aaaa99af8928c": "Run Botwrangler's CLI as `botwrangler` from any terminal.",
   "497204e7b2dfae2d": [
     "Installed at ",
     [
@@ -27174,7 +27174,7 @@
     [
       "path"
     ],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `botwrangler`."
   ],
   "9fcba6ab75be131d": "Remove",
   "5a7141d30e272792": "Install",
@@ -29302,7 +29302,7 @@
   "53d1365efb943e75": "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to T3 Connect to use guest links.",
   "8d64869059ad6f90": "Guest links",
   "1c1929d5704758d3": "Linked environments",
-  "612cd1682e2c6ea7": "Run multi-step workflows from files in the workflows folder of this server's T3 home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
+  "612cd1682e2c6ea7": "Run multi-step workflows from files in the workflows folder of this server's Botwrangler home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "b43641ed4dc3539a": "Workflows",
   "1740c3938dd7faa9": "How many skipped runs each workflow keeps in its history. Older skipped runs are deleted; runs that did something are always kept.",
   "a8db80235fa5f820": "Reset skipped runs kept to default",
@@ -29313,7 +29313,7 @@
   "39d5596afe60bced": "Agents reach HTTP MCP servers through Botwrangler, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "889c35cc22f62748": "MCP gateway",
   "a9a30551ce8c448f": "Simlock device hosts",
-  "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
+  "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the Botwrangler home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "eaa192350a5a77de": "Fast worktree checkout",
   "c883c4e2a030429c": "The selected machines use different agent feedback modes.",
   "81db114dcfa23e26": "Agent feedback",
@@ -29561,7 +29561,7 @@
     ],
     " at full access, so it gets the pairing code. No code to paste."
   ],
-  "d7417ba9f3a49bf5": "From Sharing & access there, or t3 pair",
+  "d7417ba9f3a49bf5": "From Sharing & access there, or botwrangler pair",
   "6cb06b0b48367329": [
     "Also link ",
     [
@@ -31225,8 +31225,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect is on, but other devices cannot reach this environment.",
   "62af7bbbac72b205": "T3 Connect is on. Reachability has not been checked yet.",
   "fecead165d17a845": "T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.",
-  "96c9afd98d0a44c0": "This environment was removed from T3 Connect. Run `t3 connect link` on the host to link it again.",
-  "5a664a8fb10b66ae": "Run `t3 connect link` on the host, then restart Botwrangler there.",
+  "96c9afd98d0a44c0": "This environment was removed from T3 Connect. Run `botwrangler connect link` on the host to link it again.",
+  "5a664a8fb10b66ae": "Run `botwrangler connect link` on the host, then restart Botwrangler there.",
   "6e2e0ba1e1976ebf": "Sign in to send activity to mobile notifications and Live Activities.",
   "ca17332d83eb1bd3": "Send activity to mobile notifications and Live Activities without T3 Connect.",
   "d7034d415686736e": "Publish agent activity to mobile clients",
@@ -33136,7 +33136,7 @@
     ],
     " on every machine"
   ],
-  "a075d846d0c9faef": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the T3 home folder.",
+  "a075d846d0c9faef": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the Botwrangler home folder.",
   "d8db23c37e3b4683": "Reset worktree location to default",
   "06488e13efb35ebc": "Worktree location",
   "95e2dbc011342486": [
@@ -34986,7 +34986,7 @@
   "87826b0c9c56666e": "hide tool calls commands edits searches work log activity quiet chat zen final answers only",
   "c5fe746ec731243f": "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
   "6a6e92b79568d715": "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
-  "88a0f175a2ee5030": "beta share guest invite link teammate watch t3 connect tunnel",
+  "88a0f175a2ee5030": "beta share guest invite link teammate watch botwrangler connect tunnel",
   "5100b41c18d510a4": "beta link another machine vps peer agents work there delegate",
   "250a9fc4b7e8bbda": "beta workflow durable runs automation steps schedule webhook folder",
   "ad9c3407cab83d7a": "workflow history retention delete old skipped runs webhook",
@@ -35052,7 +35052,7 @@
   "d503b7b5c884e329": "generated thread titles prompt custom style naming rename regenerate",
   "4a586e2689f2d497": "about check for updates download install upgrade release",
   "44d8a71d6a8af6ff": "release channel stable latest nightly prerelease",
-  "57e546f4a6e5972e": "t3 command",
+  "57e546f4a6e5972e": "botwrangler command",
   "53950e7deed2d40e": "cli terminal shell path install command line",
   "91b2507cf21becbe": "Mobile app",
   "9fd00997254ee3c0": "phone tablet iPhone iPad iOS Android App Store Google Play QR",
@@ -35124,15 +35124,15 @@
   "8e35418e7d8df684": "managed tunnel cloud other devices remote tunnels limit t3 chat",
   "cbd886a9eb4918dc": "MCP URL",
   "7d0153532b939385": "outside agents chatgpt claude codex hosted bot oauth server address copy",
-  "837fdf5088c8882a": "t3 connect devices approve deny trust revoke pairing code security account",
+  "837fdf5088c8882a": "botwrangler connect devices approve deny trust revoke pairing code security account",
   "8ff171e5aaff7018": "Hold webhooks while offline",
-  "60669bf712200346": "webhook automations offline queue mailbox t3 connect",
+  "60669bf712200346": "webhook automations offline queue mailbox botwrangler connect",
   "2871d7ead7da3488": "mobile push notifications live activities cloud tunnel",
   "918229b38ab2c831": "Preview tunnel",
   "f3ad6fb1c4a347e5": "localhost loopback port forwarding open on this device browser tabs stream security",
   "c9830652a255727f": "connections server backend local remote access administrative permissions scope pairing links qr code authorized clients sessions revoke endpoint",
   "7a08bf5ecf7df3eb": "link peer another machine vps agents work there handoff pairing code",
-  "e20f0878193be8ee": "add pair backend host code ssh config agent tunnel saved t3 connect",
+  "e20f0878193be8ee": "add pair backend host code ssh config agent tunnel saved botwrangler connect",
   "4bfcc5874edbfbc4": "Load balancing",
   "71d313d6073a3f20": "automatic machine environment resources cpu memory capacity preference weight shared projects",
   "27c0cd860622936f": "Pull request sharing",

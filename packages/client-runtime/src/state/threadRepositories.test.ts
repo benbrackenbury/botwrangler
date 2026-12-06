@@ -70,7 +70,7 @@ function checkpoint(
     parentCheckpointId: null,
     ordinalWithinScope: ordinal,
     appRunOrdinal: null,
-    ref: CheckpointRef.make(`refs/t3/${id}`),
+    ref: CheckpointRef.make(`refs/botwrangler/${id}`),
     status: "ready",
     files: [],
     capturedAt: now,

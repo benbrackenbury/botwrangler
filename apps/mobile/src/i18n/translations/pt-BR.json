@@ -3958,7 +3958,7 @@
   "1c1929d5704758d3": "Ambientes vinculados",
   "c7bf5f50c9f01bd4": "Permite que os agentes de uma máquina trabalhem nas suas outras máquinas, e os delas nela. Ative em cada máquina. Enquanto desativado, nada novo começa por um vínculo; as tarefas em execução terminam.",
   "eaa192350a5a77de": "Checkout rápido de worktree",
-  "852caba091be79ab": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta T3 home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
+  "852caba091be79ab": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta Botwrangler home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
   "6bcab932555ed08c": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "e16a9dad2a2b646f": "Conecte um ambiente para experimentar os betas dele.",
   "115808deb6cce3ae": "Beta: Feedback dos agentes",
@@ -13282,7 +13282,7 @@
     [
       "host"
     ],
-    ", verifique Configurações > Compartilhamento e acesso ou execute `t3 connect status`."
+    ", verifique Configurações > Compartilhamento e acesso ou execute `botwrangler connect status`."
   ],
   "094c2cfadc3bc34f": "Conecte este dispositivo à internet. O Botwrangler se reconecta sozinho.",
   "9efb3327a84122fa": "Aguarde um momento. O Botwrangler tenta novamente sozinho.",
@@ -13306,7 +13306,7 @@
     ", abra Configurações > Compartilhamento e acesso e aprove este dispositivo."
   ],
   "f3e316ff9ac84c8f": [
-    "Ou execute `t3 auth connect-device approve ",
+    "Ou execute `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -19343,7 +19343,7 @@
     [
       "environment"
     ],
-    ", em Configurações → Compartilhamento e acesso ou com `t3 auth pairing create`, e insira-o aqui."
+    ", em Configurações → Compartilhamento e acesso ou com `botwrangler auth pairing create`, e insira-o aqui."
   ],
   "7faad0b047fe4aa9": "Escanear QR code",
   "b39cfcc77695cca9": "Ou digite",

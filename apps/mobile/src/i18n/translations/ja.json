@@ -11097,7 +11097,7 @@
     [
       "host"
     ],
-    " で [設定] > [共有とアクセス] を確認するか、`t3 connect status` を実行してください。"
+    " で [設定] > [共有とアクセス] を確認するか、`botwrangler connect status` を実行してください。"
   ],
   "094c2cfadc3bc34f": "このデバイスをインターネットに接続してください。Botwrangler は自動的に再接続します。",
   "9efb3327a84122fa": "しばらくお待ちください。Botwrangler は自動的に再試行します。",
@@ -11123,7 +11123,7 @@
     [
       "host"
     ],
-    " で `t3 auth connect-device approve ",
+    " で `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -16768,7 +16768,7 @@
     [
       "environment"
     ],
-    " の設定 → 共有とアクセス、または `t3 auth pairing create` でペアリングコードを作成し、ここに入力してください。"
+    " の設定 → 共有とアクセス、または `botwrangler auth pairing create` でペアリングコードを作成し、ここに入力してください。"
   ],
   "7faad0b047fe4aa9": "QR コードをスキャン",
   "b39cfcc77695cca9": "または入力",

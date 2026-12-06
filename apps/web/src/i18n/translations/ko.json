@@ -4296,7 +4296,7 @@
     [
       "host"
     ],
-    "에서 설정 > 공유 및 액세스를 확인하거나 `t3 connect status`를 실행하세요."
+    "에서 설정 > 공유 및 액세스를 확인하거나 `botwrangler connect status`를 실행하세요."
   ],
   "094c2cfadc3bc34f": "이 기기를 인터넷에 연결하세요. Botwrangler가 자동으로 다시 연결합니다.",
   "9efb3327a84122fa": "잠시 기다리세요. Botwrangler가 자동으로 다시 시도합니다.",
@@ -4322,7 +4322,7 @@
     [
       "host"
     ],
-    "에서 `t3 auth connect-device approve ",
+    "에서 `botwrangler auth connect-device approve ",
     [
       "code"
     ],
@@ -11178,14 +11178,14 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "botwrangler"
     },
     "이(가) 있다면 설치를 건너뛰세요. 설치 후",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "botwrangler"
     },
     "을(를) 찾을 수 없으면 설치 프로그램이 알려 주는 폴더를 PATH에 추가하세요."
   ],
@@ -14188,7 +14188,7 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "botwrangler auth pairing create"
     },
     "에서 받으세요."
   ],
@@ -18371,7 +18371,7 @@
   "c246e33dafd359cc": "추가",
   "6e9c8c936d00accd": "인증 요청",
   "574d77de110f6229": "이 연결 링크가 불완전합니다",
-  "44a4ac4b96c80f53": "링크에 인증 요청이 없습니다. 터미널에서 `t3 connect`를 다시 실행하고 새로 출력된 URL을 여세요.",
+  "44a4ac4b96c80f53": "링크에 인증 요청이 없습니다. 터미널에서 `botwrangler connect`를 다시 실행하고 새로 출력된 URL을 여세요.",
   "07f8d431b51259fc": "브라우저 인증",
   "4875506ed308b0d1": "터미널 연결 중",
   "1bde34f41322fad2": "CLI용 T3 Connect를 인증하도록 이동하는 중…",
@@ -20611,7 +20611,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "botwrangler"
     },
     "을(를) 사용하려면 새 터미널을 여세요."
   ],
@@ -20620,7 +20620,7 @@
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "botwrangler"
     },
     "을(를) 사용합니다.",
     " ",
@@ -23444,7 +23444,7 @@
     [
       "environment"
     ],
-    "의 설정 → 공유 및 액세스에서 또는 `t3 auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
+    "의 설정 → 공유 및 액세스에서 또는 `botwrangler auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
   ],
   "b8202934a70c3f04": "이 클라이언트에 다른 환경을 페어링합니다.",
   "6376c778fad07067": "백엔드 호스트와 페어링 코드를 입력하세요.",
@@ -24107,7 +24107,7 @@
     ],
     "의 다른 t3가 먼저 실행됩니다. Botwrangler의 t3를 사용하려면 해당 항목을 제거하세요."
   ],
-  "500aaaa99af8928c": "어느 터미널에서나 Botwrangler의 CLI를 `t3`로 실행합니다.",
+  "500aaaa99af8928c": "어느 터미널에서나 Botwrangler의 CLI를 `botwrangler`로 실행합니다.",
   "497204e7b2dfae2d": [
     [
       "path"
@@ -24134,7 +24134,7 @@
     [
       "path"
     ],
-    "에 설치되었지만 아직 PATH에 없습니다. `t3`를 실행하려면 해당 폴더를 PATH에 추가하세요."
+    "에 설치되었지만 아직 PATH에 없습니다. `botwrangler`를 실행하려면 해당 폴더를 PATH에 추가하세요."
   ],
   "9fcba6ab75be131d": "제거",
   "5a7141d30e272792": "설치",
@@ -27975,8 +27975,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect가 켜져 있지만 다른 기기에서 이 환경에 연결할 수 없습니다.",
   "62af7bbbac72b205": "T3 Connect가 켜져 있습니다. 연결 가능 여부는 아직 확인하지 않았습니다.",
   "fecead165d17a845": "T3 Connect가 동기화되지 않았습니다. 이 환경은 에이전트 활동 게시용으로만 연결되어 있어 다른 기기에서 연결할 수 없습니다. 복구하려면 T3 Connect를 켜세요.",
-  "96c9afd98d0a44c0": "이 환경은 T3 Connect에서 제거되었습니다. 다시 연결하려면 호스트에서 `t3 connect link`를 실행하세요.",
-  "5a664a8fb10b66ae": "호스트에서 `t3 connect link`를 실행한 뒤 그곳에서 Botwrangler를 다시 시작하세요.",
+  "96c9afd98d0a44c0": "이 환경은 T3 Connect에서 제거되었습니다. 다시 연결하려면 호스트에서 `botwrangler connect link`를 실행하세요.",
+  "5a664a8fb10b66ae": "호스트에서 `botwrangler connect link`를 실행한 뒤 그곳에서 Botwrangler를 다시 시작하세요.",
   "6e2e0ba1e1976ebf": "모바일 알림과 실시간 활동으로 활동을 보내려면 로그인하세요.",
   "ca17332d83eb1bd3": "T3 Connect 없이 모바일 알림과 실시간 활동으로 활동을 보냅니다.",
   "d7034d415686736e": "모바일 클라이언트에 에이전트 활동 게시",

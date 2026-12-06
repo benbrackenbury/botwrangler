@@ -1,6 +1,6 @@
 {
   "b35e61e9653a609e": "O Botwrangler não conseguiu iniciar",
-  "eb7a98801da6a8d7": "Este T3 home não está disponível",
+  "eb7a98801da6a8d7": "Este Botwrangler home não está disponível",
   "0d4569fb5cff90e0": "Verificando se há uma versão mais recente…",
   "be924a534cb8ecc5": [
     "A versão ",
@@ -67,9 +67,9 @@
   "8123d3e392310a3f": "O Botwrangler vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "61a1b0e9251a680d": "Usando o backend do Windows para que o Botwrangler possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
-  "d8c38bc371bb6564": "Outro servidor do Botwrangler, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o T3 home do serviço em cada comando. Depois, reabra o Botwrangler. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "d8c38bc371bb6564": "Outro servidor do Botwrangler, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `botwrangler update`. Se o inicializador mais antigo não conseguir atualizar, execute `botwrangler service uninstall` e, se quiser, reinstale com `botwrangler service install` a partir de uma CLI atual. Use `npx botwrangler@latest` se o `botwrangler` estiver ausente ou desatualizado e passe `--base-dir` com o Botwrangler home do serviço em cada comando. Depois, reabra o Botwrangler. Você também pode definir um BOTWRANGLER_HOME separado e parear com o servidor em execução.",
   "47ec96e86153a8d1": [
-    "O serviço em segundo plano do Botwrangler está usando este T3 home (PID ",
+    "O serviço em segundo plano do Botwrangler está usando este Botwrangler home (PID ",
     [
       "pid"
     ],
@@ -81,10 +81,10 @@
     [
       "version"
     ],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este T3 home, e reabra o Botwrangler. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `botwrangler service uninstall`, passando `--base-dir` com este Botwrangler home, e reabra o Botwrangler. Você também pode definir um BOTWRANGLER_HOME separado e parear com o servidor em execução."
   ],
   "82d5dc73dba027b6": [
-    "O serviço em segundo plano do Botwrangler está usando este T3 home (PID ",
+    "O serviço em segundo plano do Botwrangler está usando este Botwrangler home (PID ",
     [
       "pid"
     ],
@@ -92,10 +92,10 @@
     [
       "port"
     ],
-    "). Pare-o com `t3 service uninstall`, passando `--base-dir` com este T3 home, e reabra o Botwrangler. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `botwrangler service uninstall`, passando `--base-dir` com este Botwrangler home, e reabra o Botwrangler. Você também pode definir um BOTWRANGLER_HOME separado e parear com o servidor em execução."
   ],
   "6d3c0c5fc996171a": [
-    "Outro servidor do Botwrangler (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este T3 home (PID ",
+    "Outro servidor do Botwrangler (por exemplo, `botwrangler serve` ou um iniciado por SSH) está usando este Botwrangler home (PID ",
     [
       "pid"
     ],
@@ -107,10 +107,10 @@
     [
       "version"
     ],
-    "). Se um app do Botwrangler em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Botwrangler. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Se um app do Botwrangler em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Botwrangler. Você também pode definir um BOTWRANGLER_HOME separado e parear com o servidor em execução."
   ],
   "890e61fb80734766": [
-    "Outro servidor do Botwrangler (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este T3 home (PID ",
+    "Outro servidor do Botwrangler (por exemplo, `botwrangler serve` ou um iniciado por SSH) está usando este Botwrangler home (PID ",
     [
       "pid"
     ],
@@ -118,7 +118,7 @@
     [
       "port"
     ],
-    "). Se um app do Botwrangler em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Botwrangler. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Se um app do Botwrangler em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Botwrangler. Você também pode definir um BOTWRANGLER_HOME separado e parear com o servidor em execução."
   ],
   "90ccaf218f2b1927": "Configurar Gravação de Tela",
   "bec9cd92b8557fb9": "Configurar Acessibilidade",
