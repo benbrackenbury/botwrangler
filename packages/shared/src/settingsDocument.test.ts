@@ -29,14 +29,14 @@ describe("settings documents", () => {
     const parsed = parseSettingsDocument(
       `{
         // machine-local
-        "include": "~/dotfiles/t3/settings.toml",
+        "include": "~/dotfiles/botwrangler/settings.toml",
         "environmentName": "Office",
       }`,
       "json",
     );
     assert.isTrue(Result.isSuccess(parsed));
     if (Result.isSuccess(parsed)) {
-      assert.deepEqual(parsed.success.directives.include, ["~/dotfiles/t3/settings.toml"]);
+      assert.deepEqual(parsed.success.directives.include, ["~/dotfiles/botwrangler/settings.toml"]);
       assert.equal(parsed.success.overlay.environmentName, "Office");
     }
   });
@@ -44,7 +44,7 @@ describe("settings documents", () => {
   it("parses TOML tables as settings", () => {
     const parsed = parseSettingsDocument(
       `
-include = ["~/dotfiles/t3/settings.toml"]
+include = ["~/dotfiles/botwrangler/settings.toml"]
 environmentName = "Office"
 
 [mcpServers.playwright]
@@ -55,7 +55,7 @@ args = ["@playwright/mcp@latest"]
     );
     assert.isTrue(Result.isSuccess(parsed));
     if (Result.isSuccess(parsed)) {
-      assert.deepEqual(parsed.success.directives.include, ["~/dotfiles/t3/settings.toml"]);
+      assert.deepEqual(parsed.success.directives.include, ["~/dotfiles/botwrangler/settings.toml"]);
       assert.equal(parsed.success.overlay.environmentName, "Office");
       assert.deepEqual(parsed.success.overlay.mcpServers, {
         playwright: { command: "npx", args: ["@playwright/mcp@latest"] },
@@ -67,7 +67,7 @@ args = ["@playwright/mcp@latest"]
     const encoded = formatSettingsDocument({
       format: "toml",
       directives: {
-        include: ["~/dotfiles/t3/settings.toml"],
+        include: ["~/dotfiles/botwrangler/settings.toml"],
         reset: ["defaultModelSelection"],
         nulls: [],
       },
@@ -82,7 +82,7 @@ args = ["@playwright/mcp@latest"]
     const parsed = parseSettingsDocument(encoded.success, "toml");
     assert.isTrue(Result.isSuccess(parsed));
     if (!Result.isSuccess(parsed)) return;
-    assert.deepEqual(parsed.success.directives.include, ["~/dotfiles/t3/settings.toml"]);
+    assert.deepEqual(parsed.success.directives.include, ["~/dotfiles/botwrangler/settings.toml"]);
     assert.deepEqual(parsed.success.directives.reset, ["defaultModelSelection"]);
     assert.deepEqual(parsed.success.directives.nulls, ["sidebarAutoSettleAfterDays"]);
     assert.equal(parsed.success.overlay.environmentName, "Office");
@@ -153,13 +153,13 @@ args = ["@playwright/mcp@latest"]
       [
         "/home/ben/.t3/userdata/settings.json",
         "/home/ben/.t3/userdata/global.toml",
-        "/home/ben/dotfiles/t3/settings.toml",
+        "/home/ben/dotfiles/botwrangler/settings.toml",
       ],
       path as never,
     );
     assert.deepEqual(extras, [
       "/home/ben/.t3/userdata/global.toml",
-      "/home/ben/dotfiles/t3/settings.toml",
+      "/home/ben/dotfiles/botwrangler/settings.toml",
     ]);
   });
 

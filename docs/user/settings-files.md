@@ -20,16 +20,16 @@ TOML cannot store JSON `null`. Use `nulls = ["sidebarAutoSettleAfterDays"]` for 
 
 Point a local file at another with `include`. Paths can be absolute, relative to the file, or `~/…`. Several files overlay in order; later files win. Settings writes only the local file, as the difference from what the included files already set.
 
-Machine-local environment name, shared MCP servers in a dotfiles repo:
+Machine-local environment name, shared MCP servers in a Botwrangler folder in your dotfiles. Data still lives in `~/.t3`:
 
 ```toml
 # ~/.t3/userdata/settings.toml
-include = "~/dotfiles/t3/settings.toml"
+include = "~/dotfiles/botwrangler/settings.toml"
 environmentName = "Office"
 ```
 
 ```toml
-# ~/dotfiles/t3/settings.toml
+# ~/dotfiles/botwrangler/settings.toml
 workflowsEnabled = true
 
 [mcpServers.playwright]
