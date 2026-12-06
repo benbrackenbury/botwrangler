@@ -1,7 +1,7 @@
 # Botwrangler Mobile
 
 > [!NOTE]
-> To install the released app from the App Store or Google Play, see [Mobile app](../../docs/user/install.md#mobile-app). This guide covers building it from source.
+> To install the released app from the App Store or Google Play, see [Mobile app](../../docs/user/install.md#mobile-app). This guide covers the React Native client, which is the Android app. The iOS product client is native UIKit in [`apps/ios`](../ios/README.md).
 
 ## Quickstart
 

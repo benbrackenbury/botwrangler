@@ -17,6 +17,9 @@ release/
 release-mock/
 .t3
 .idea/
+**/xcuserdata/
+*.xcuserstate
+apps/ios/DerivedData/
 apps/web/.playwright
 apps/web/playwright-report
 apps/web/src/components/__screenshots__
