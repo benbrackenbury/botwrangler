@@ -4,7 +4,7 @@ Every Settings control has a matching key in a file on disk. Edit the file or th
 
 ## Where the files live
 
-Under `<t3-home>/userdata` (`~/.t3/userdata` by default):
+Under `<t3-home>/userdata` (`~/.botwrangler/userdata` by default):
 
 | File                                               | What it stores                                                                     |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -20,10 +20,10 @@ TOML cannot store JSON `null`. Use `nulls = ["sidebarAutoSettleAfterDays"]` for 
 
 Point a local file at another with `include`. Paths can be absolute, relative to the file, or `~/…`. Several files overlay in order; later files win. Settings writes only the local file, as the difference from what the included files already set.
 
-Machine-local environment name, shared MCP servers in a Botwrangler folder in your dotfiles. Data still lives in `~/.t3`:
+Machine-local environment name, shared MCP servers in a Botwrangler folder in your dotfiles:
 
 ```toml
-# ~/.t3/userdata/settings.toml
+# ~/.botwrangler/userdata/settings.toml
 include = "~/dotfiles/botwrangler/settings.toml"
 environmentName = "Office"
 ```

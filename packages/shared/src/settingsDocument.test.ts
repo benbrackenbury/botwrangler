@@ -149,16 +149,16 @@ args = ["@playwright/mcp@latest"]
       },
     };
     const extras = settingsDocumentIncludeWatchPaths(
-      "/home/ben/.t3/userdata/settings.json",
+      "/home/ben/.botwrangler/userdata/settings.json",
       [
-        "/home/ben/.t3/userdata/settings.json",
-        "/home/ben/.t3/userdata/global.toml",
+        "/home/ben/.botwrangler/userdata/settings.json",
+        "/home/ben/.botwrangler/userdata/global.toml",
         "/home/ben/dotfiles/botwrangler/settings.toml",
       ],
       path as never,
     );
     assert.deepEqual(extras, [
-      "/home/ben/.t3/userdata/global.toml",
+      "/home/ben/.botwrangler/userdata/global.toml",
       "/home/ben/dotfiles/botwrangler/settings.toml",
     ]);
   });

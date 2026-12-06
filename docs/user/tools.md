@@ -3,7 +3,6 @@
 Botwrangler can add MCP servers to the agent sessions on an environment and hide skills from its
 agents. Add, edit and remove servers in **Settings → Tools**, or ask an agent to add one: it asks you
 for any key in a private card. Either way, a value marked **Secret** goes to Botwrangler's secret store,
-<<<<<<< HEAD
 never into settings.json. You can also edit the environment's `<t3-home>/userdata/settings.json` or
 `settings.toml` (`~/.botwrangler/userdata/settings.json` by default) yourself. Botwrangler reads the
 file as soon as it's saved. Split a shared file from machine-local values with `include`; see

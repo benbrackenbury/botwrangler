@@ -27,7 +27,7 @@ describe("DesktopEarlyElectronStartup", () => {
 
   it("reads a toml desktop settings file when json is absent", () => {
     const preference = resolveEarlyLinuxPasswordStorePreference({
-      env: { T3CODE_HOME: "/home/user/.t3-test" },
+      env: { BOTWRANGLER_HOME: "/home/user/.t3-test" },
       homeDirectory: "/home/user",
       joinPath,
       readFileString: (path) => {
