@@ -1,5 +1,9 @@
 # Mobile development lifecycle
 
+iOS product development is the Xcode project in [`apps/ios`](../../apps/ios/README.md). The notes
+below apply to [`apps/mobile`](../../apps/mobile/README.md) (React Native on Android, and the
+leftover RN iOS binary).
+
 ## Hot reload and native module traps
 
 - **HMR boundary.** The [connection runtime HMR wrapper](../../apps/mobile/src/lib/hot-swappable-atom-runtime.ts)

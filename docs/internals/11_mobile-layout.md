@@ -1,5 +1,8 @@
 # Mobile layout
 
+iOS now ships as a native UIKit app in [`apps/ios`](../../apps/ios/README.md). This page describes
+[`apps/mobile`](../../apps/mobile/README.md) (React Native), which remains the Android client.
+
 The mobile app runs on phones, foldables, tablets and resizable iPad windows. One rule keeps
 that manageable: each layer below makes one decision, and no layer makes another's. A feature
 screen never asks which platform or window width it is on.
