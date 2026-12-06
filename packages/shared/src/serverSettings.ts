@@ -28,7 +28,6 @@ import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 import { deepMerge } from "./Struct.ts";
-import { fromLenientJson } from "./schemaJson.ts";
 import { createModelSelection, readCustomModelEntries } from "./model.ts";
 import {
   getBackgroundActivityBaseProfile,
@@ -38,11 +37,11 @@ import {
 } from "./backgroundActivitySettings.ts";
 
 // Only observability: a value the server migrates on load elsewhere in the file must not drop it.
-const ServerObservabilitySettingsJson = fromLenientJson(
-  Schema.Struct({ observability: ServerSettings.fields.observability }),
-);
-const decodeServerObservabilitySettingsJson = Schema.decodeUnknownOption(
-  ServerObservabilitySettingsJson,
+const ServerObservabilitySettingsFields = Schema.Struct({
+  observability: ServerSettings.fields.observability,
+});
+const decodeServerObservabilitySettingsUnknown = Schema.decodeUnknownOption(
+  ServerObservabilitySettingsFields,
 );
 
 export function isModelSelectionProviderEnabled(
@@ -202,10 +201,10 @@ function extractPersistedServerObservabilitySettings(input: {
   };
 }
 
-export function parsePersistedServerObservabilitySettings(
-  raw: string,
+export function persistedObservabilitySettingsFromUnknown(
+  value: unknown,
 ): PersistedServerObservabilitySettings {
-  const decoded = decodeServerObservabilitySettingsJson(raw);
+  const decoded = decodeServerObservabilitySettingsUnknown(value);
   if (Option.isSome(decoded)) {
     return extractPersistedServerObservabilitySettings(decoded.value);
   }

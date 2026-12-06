@@ -41,6 +41,7 @@ import * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
+import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as Semaphore from "effect/Semaphore";
@@ -49,10 +50,19 @@ import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { redactConfiguredUrl } from "@t3tools/shared/httpObservability";
+import {
+  encodeSettingsDocumentWrite,
+  isPlainRecord,
+  loadSettingsDocument,
+  resolveSettingsDocumentPath,
+  settingsDocumentCandidates,
+  settingsDocumentIncludeWatchPaths,
+  settingsDocumentNeedsOverlayWrite,
+} from "@t3tools/shared/settingsDocument";
 import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
 import * as ServerConfig from "./config.ts";
 import { type DeepPartial, deepMerge } from "@t3tools/shared/Struct";
-import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
+import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
 import {
   applyServerSettingsPatch,
   deriveLegacyProjectOverrides,
@@ -494,9 +504,8 @@ const PersistedServerSettings = Schema.Struct({
     ),
   ).pipe(Schema.withDecodingDefault(Effect.succeed({}))),
 });
-// Parse first and decode second, so a managed policy can fill its defaults in between.
-const decodeSettingsFileJsonExit = Schema.decodeUnknownExit(fromLenientJson(Schema.Unknown));
 const decodePersistedServerSettingsExit = Schema.decodeUnknownExit(PersistedServerSettings);
+const unreadableSettingsDocument = Cause.fail("Could not read the settings document.");
 
 /**
  * The settings on disk with the managed policy laid over them, read without the service: no
@@ -506,19 +515,21 @@ export const readServerSettingsFromDisk = Effect.gen(function* () {
   const { settingsPath } = yield* ServerConfig.ServerConfig;
   const fs = yield* FileSystem.FileSystem;
   const { settings: managed } = yield* ManagedPolicy.ManagedPolicy;
-  const raw = yield* fs.readFileString(settingsPath).pipe(Effect.option);
+  const rootPath = yield* resolveSettingsDocumentPath(settingsPath);
+  const exists = yield* fs.exists(rootPath);
+  if (!exists) return managed.applyLocks(managed.defaults);
+  const loaded = yield* Effect.result(loadSettingsDocument(settingsPath));
   return managed.applyLocks(
-    Option.isNone(raw) ? managed.defaults : decodeSettingsFile(raw.value, managed).settings,
+    decodeSettingsFile(Result.isSuccess(loaded) ? loaded.success.merged : undefined, managed)
+      .settings,
   );
 }).pipe(Effect.withSpan("ServerSettings.readServerSettingsFromDisk"));
-const LegacyProviderSettingsJson = fromLenientJson(
-  Schema.Struct({
-    providers: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
-    bitbucket: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
-    github: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
-  }),
-);
-const decodeLegacyProviderSettingsJsonExit = Schema.decodeUnknownExit(LegacyProviderSettingsJson);
+const LegacyProviderSettings = Schema.Struct({
+  providers: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
+  bitbucket: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
+  github: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
+});
+const decodeLegacyProviderSettingsExit = Schema.decodeUnknownExit(LegacyProviderSettings);
 
 /**
  * An MCP server written the way other agents' configs and server docs write one, as
@@ -607,42 +618,55 @@ function readInstanceBinaryPaths(file: unknown): unknown {
   return { ...file, providerInstances };
 }
 
+function conservativeDecodedSettings(
+  managed: ManagedPolicy.ManagedPolicy["Service"]["settings"],
+): ServerSettings {
+  // The file may hold choices we can no longer read, so opt-in behaviour stays off.
+  return {
+    ...managed.defaults,
+    continueThreadsAfterServerUpdate: false,
+    usageHistoryRetentionDays: "unlimited",
+    requireConnectDeviceApproval: true,
+    enablePreviewTunnel: false,
+    enableAgentBrowserAccess: false,
+    defaultRuntimeMode: "approval-required",
+    sidebarAutoSettleAfterDays: null,
+    sidebarAutoSettleOnMerge: false,
+  };
+}
+
 /**
  * A settings file as the server reads it: its settings, or the defaults when the file or its
  * legacy fields are rejected, with the cause. Pure, so the CLI reads files as the server does.
  */
 function decodeSettingsFile(
-  raw: string,
+  parsed: unknown,
   managed: ManagedPolicy.ManagedPolicy["Service"]["settings"],
 ) {
-  const parsed = decodeSettingsFileJsonExit(raw);
-  const decoded = Exit.isFailure(parsed)
-    ? parsed
-    : decodePersistedServerSettingsExit(
-        managed.withDefaults(readInstanceBinaryPaths(readMcpServerSnippets(parsed.value))),
-      );
-  const legacy = decodeLegacyProviderSettingsJsonExit(raw);
+  if (parsed === undefined) {
+    return {
+      settings: conservativeDecodedSettings(managed),
+      legacy: undefined,
+      failure: unreadableSettingsDocument,
+    };
+  }
+  const decoded = decodePersistedServerSettingsExit(
+    managed.withDefaults(readInstanceBinaryPaths(readMcpServerSnippets(parsed))),
+  );
+  const legacy = decodeLegacyProviderSettingsExit(parsed);
   const failure = Exit.isFailure(decoded)
     ? decoded.cause
     : Exit.isFailure(legacy)
       ? legacy.cause
       : undefined;
-  const settings: ServerSettings =
-    Exit.isSuccess(decoded) && failure === undefined
-      ? decoded.value
-      : // The file may hold choices we can no longer read, so opt-in behaviour stays off.
-        {
-          ...managed.defaults,
-          continueThreadsAfterServerUpdate: false,
-          usageHistoryRetentionDays: "unlimited",
-          requireConnectDeviceApproval: true,
-          enablePreviewTunnel: false,
-          enableAgentBrowserAccess: false,
-          defaultRuntimeMode: "approval-required",
-          sidebarAutoSettleAfterDays: null,
-          sidebarAutoSettleOnMerge: false,
-        };
-  return { settings, legacy: Exit.isSuccess(legacy) ? legacy.value : undefined, failure };
+  return {
+    settings:
+      Exit.isSuccess(decoded) && failure === undefined
+        ? decoded.value
+        : conservativeDecodedSettings(managed),
+    legacy: Exit.isSuccess(legacy) ? legacy.value : undefined,
+    failure,
+  };
 }
 
 const LEGACY_BITBUCKET_SECRET_NAMES: Readonly<Record<string, string>> = {
@@ -946,13 +970,23 @@ const make = Effect.gen(function* () {
   const changesPubSub = yield* PubSub.unbounded<ServerSettings>();
   const startedRef = yield* Ref.make(false);
   const startedDeferred = yield* Deferred.make<void, ServerSettingsError>();
+  const includeWatchKeyPubSub = yield* PubSub.unbounded<string>();
   const watcherScope = yield* Scope.make("sequential");
   yield* Effect.addFinalizer(() => Scope.close(watcherScope, Exit.void));
 
   const emitChange = (settings: ServerSettings) =>
     PubSub.publish(changesPubSub, settings).pipe(Effect.asVoid);
 
-  const readConfigExists = fs.exists(settingsPath).pipe(
+  const provideSettingsFiles = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(
+      Effect.provideService(FileSystem.FileSystem, fs),
+      Effect.provideService(Path.Path, pathService),
+    );
+
+  const loadSettingsDocumentForPath = provideSettingsFiles(loadSettingsDocument(settingsPath));
+
+  const readConfigExists = provideSettingsFiles(resolveSettingsDocumentPath(settingsPath)).pipe(
+    Effect.flatMap((rootPath) => fs.exists(rootPath)),
     Effect.mapError(
       (cause) =>
         new ServerSettingsError({
@@ -963,38 +997,42 @@ const make = Effect.gen(function* () {
     ),
   );
 
-  const readRawConfig = fs.readFileString(settingsPath).pipe(
-    Effect.mapError(
-      (cause) =>
-        new ServerSettingsError({
-          settingsPath,
-          operation: "read-file",
-          cause,
-        }),
-    ),
-  );
-
   // The file before this write, parsed; only read when policy defaults need it.
   const readStoredSettings = Effect.gen(function* () {
     if (!(yield* readConfigExists)) return undefined;
-    const parsed = decodeSettingsFileJsonExit(yield* readRawConfig);
-    return Exit.isSuccess(parsed) ? parsed.value : undefined;
+    const loaded = yield* loadSettingsDocumentForPath;
+    return loaded.overlay;
   });
 
   const writeSettingsAtomically = Effect.fnUntraced(
     function* (settings: ServerSettings) {
+      const loaded = yield* loadSettingsDocumentForPath;
       const stripped = stripDefaultServerSettings(settings, managed.defaults) ?? {};
-      const sparseSettingsJson = yield* encodeServerSettingsJson(
+      const toStore =
         managed.keepStored === undefined
           ? stripped
           : managed.keepStored(stripped, settings, yield* readStoredSettings, (key) =>
               ATOMIC_SETTINGS_KEYS.has(key),
-            ),
+            );
+      if (!settingsDocumentNeedsOverlayWrite(loaded)) {
+        const sparseSettingsJson = yield* encodeServerSettingsJson(toStore);
+        return yield* writeFileStringAtomically({
+          filePath: settingsPath,
+          contents: `${sparseSettingsJson}\n`,
+        }).pipe(
+          Effect.provideService(FileSystem.FileSystem, fs),
+          Effect.provideService(Path.Path, pathService),
+        );
+      }
+      const encoded = yield* Effect.fromResult(
+        encodeSettingsDocumentWrite({
+          loaded,
+          desired: isPlainRecord(toStore) ? toStore : {},
+        }),
       );
-
       return yield* writeFileStringAtomically({
-        filePath: settingsPath,
-        contents: `${sparseSettingsJson}\n`,
+        filePath: encoded.path,
+        contents: encoded.contents,
       }).pipe(
         Effect.provideService(FileSystem.FileSystem, fs),
         Effect.provideService(Path.Path, pathService),
@@ -1064,20 +1102,42 @@ const make = Effect.gen(function* () {
     let parseFailure = Option.none<unknown>();
 
     if (yield* readConfigExists) {
-      const file = decodeSettingsFile(yield* readRawConfig, managed);
-      if (file.legacy !== undefined) {
-        legacyProviders = file.legacy.providers;
-        legacySourceControl = { bitbucket: file.legacy.bitbucket, github: file.legacy.github };
-      }
-      settings = file.settings;
-      if (file.failure !== undefined) {
-        parseFailure = Option.some(Cause.squash(file.failure));
+      const loaded = yield* Effect.result(loadSettingsDocumentForPath);
+      if (Result.isFailure(loaded)) {
+        settings = conservativeDecodedSettings(managed);
+        parseFailure = Option.some(loaded.failure);
         yield* Effect.logWarning("failed to parse settings.json, using defaults", {
           path: settingsPath,
-          issues: Cause.pretty(file.failure),
-          cause: file.failure,
+          issues: loaded.failure.message,
+          cause: loaded.failure,
         });
+        yield* PubSub.publish(includeWatchKeyPubSub, "");
+      } else {
+        const file = decodeSettingsFile(loaded.success.merged, managed);
+        yield* PubSub.publish(
+          includeWatchKeyPubSub,
+          [...loaded.success.files]
+            .map((filePath) => pathService.resolve(filePath))
+            .sort()
+            .join("\0"),
+        );
+        if (file.legacy !== undefined) {
+          legacyProviders = file.legacy.providers;
+          legacySourceControl = { bitbucket: file.legacy.bitbucket, github: file.legacy.github };
+        }
+        settings = file.settings;
+        if (file.failure !== undefined) {
+          const issues = Cause.squash(file.failure as Cause.Cause<unknown>);
+          parseFailure = Option.some(issues);
+          yield* Effect.logWarning("failed to parse settings.json, using defaults", {
+            path: settingsPath,
+            issues: String(issues),
+            cause: issues,
+          });
+        }
       }
+    } else {
+      yield* PubSub.publish(includeWatchKeyPubSub, "");
     }
     // Settings saved by a server that kept the mode in `compactIdleThreads` move
     // it to `idleCompaction`, so that switch goes to clients as a boolean. The
@@ -1596,19 +1656,39 @@ const make = Effect.gen(function* () {
   // `ready` completes once the watch is registered, or once it fails to be.
   const watchFileChanges = (filePath: string, ready: Deferred.Deferred<void>) => {
     const directory = pathService.dirname(filePath);
-    const fileName = pathService.basename(filePath);
-    const resolvedFilePath = pathService.resolve(filePath);
+    const [jsonPath, tomlPath] = settingsDocumentCandidates(filePath, pathService);
+    const names = new Set([
+      pathService.basename(filePath),
+      pathService.basename(jsonPath),
+      pathService.basename(tomlPath),
+    ]);
+    const resolved = new Set(
+      [filePath, jsonPath, tomlPath].map((candidate) => pathService.resolve(candidate)),
+    );
     const markReady = () => Deferred.doneUnsafe(ready, Exit.void);
     return fs.watch(directory, { onReady: markReady }).pipe(
-      Stream.filter(
-        (event) =>
-          event.path === fileName ||
-          event.path === filePath ||
-          pathService.resolve(directory, event.path) === resolvedFilePath,
-      ),
+      Stream.filter((event) => {
+        const eventPath = pathService.resolve(directory, event.path);
+        return (
+          names.has(event.path) ||
+          names.has(pathService.basename(event.path)) ||
+          resolved.has(eventPath)
+        );
+      }),
       Stream.as(undefined),
       Stream.ensuring(Effect.sync(markReady)),
     );
+  };
+
+  const watchIncludeFiles = (filePaths: ReadonlyArray<string>) => {
+    const extras = settingsDocumentIncludeWatchPaths(settingsPath, filePaths, pathService);
+    if (extras.length === 0) return Stream.never;
+    return extras
+      .map((filePath) => {
+        const ready = Deferred.makeUnsafe<void>();
+        return watchFileChanges(filePath, ready).pipe(Stream.ignoreCause({ log: true }));
+      })
+      .reduce((left, right) => Stream.merge(left, right));
   };
 
   // A directory watch follows the directory's inode, so when the target's
@@ -1689,8 +1769,14 @@ const make = Effect.gen(function* () {
         ),
       );
 
+      const includeEvents = Stream.fromPubSub(includeWatchKeyPubSub).pipe(
+        Stream.changes,
+        Stream.map((key) => (key.length === 0 ? [] : key.split("\0"))),
+        Stream.switchMap((files) => watchIncludeFiles(files)),
+      );
+
       // Saves emit multiple events; fs.watch may fire before content is flushed.
-      yield* Stream.merge(settingsEvents, linkTargetEvents).pipe(
+      yield* Stream.merge(Stream.merge(settingsEvents, linkTargetEvents), includeEvents).pipe(
         Stream.debounce(Duration.millis(100)),
         Stream.runForEach(() => revalidateAndEmitSafely),
       );

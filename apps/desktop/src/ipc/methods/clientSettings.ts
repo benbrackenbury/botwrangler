@@ -2,7 +2,9 @@ import { ClientSettingsSchema } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import * as Stream from "effect/Stream";
 
+import * as ElectronWindow from "../../electron/ElectronWindow.ts";
 import { applyLanguage } from "../../i18n/messages.ts";
 import * as DesktopClientSettings from "../../settings/DesktopClientSettings.ts";
 import * as DesktopSnapShot from "../../snapShot/DesktopSnapShot.ts";
@@ -30,4 +32,23 @@ export const setClientSettings = DesktopIpc.makeIpcMethod({
     yield* snapShot.configure(settings);
     yield* applyLanguage(settings.language);
   }),
+});
+
+export const installClientSettingsChangeForwarding = Effect.fn(
+  "desktop.ipc.clientSettings.installChangeForwarding",
+)(function* () {
+  const electronWindow = yield* ElectronWindow.ElectronWindow;
+  const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
+  const snapShot = yield* DesktopSnapShot.DesktopSnapShot;
+  const changes = yield* clientSettings.subscribeChanges;
+  yield* Stream.runForEach(changes, (settings) =>
+    Effect.gen(function* () {
+      const value = Option.getOrNull(settings);
+      if (value !== null) {
+        yield* snapShot.configure(value);
+        yield* applyLanguage(value.language);
+      }
+      yield* electronWindow.sendAll(IpcChannels.CLIENT_SETTINGS_CHANGE_CHANNEL, value);
+    }),
+  ).pipe(Effect.forkScoped, Effect.asVoid);
 });

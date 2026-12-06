@@ -1,5 +1,11 @@
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
+import {
+  applySettingsDocument,
+  mergeSettingsLayers,
+  parseSettingsDocument,
+} from "@t3tools/shared/settingsDocument";
 import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
 import {
@@ -38,12 +44,10 @@ const trimNonEmpty = (value: string | undefined): string | null => {
   return trimmed && trimmed.length > 0 ? trimmed : null;
 };
 
-const EarlyDesktopSettingsJson = fromLenientJson(
-  Schema.Struct({
-    linuxPasswordStore: Schema.optionalKey(Schema.Unknown),
-  }),
-);
-const decodeEarlyDesktopSettingsJson = Schema.decodeSync(EarlyDesktopSettingsJson);
+const EarlyDesktopSettingsFields = Schema.Struct({
+  linuxPasswordStore: Schema.optionalKey(Schema.Unknown),
+});
+const decodeEarlyDesktopSettingsUnknown = Schema.decodeUnknownSync(EarlyDesktopSettingsFields);
 
 const isDevelopmentEnvironment = (env: NodeJS.ProcessEnv): boolean =>
   trimNonEmpty(env.VITE_DEV_SERVER_URL) !== null;
@@ -68,12 +72,69 @@ function resolveEarlyDesktopSettingsPath(input: {
   return input.joinPath(stateDir, "desktop-settings.json");
 }
 
+function parentPath(filePath: string): string {
+  const index = Math.max(filePath.lastIndexOf("/"), filePath.lastIndexOf("\\"));
+  return index <= 0 ? "." : filePath.slice(0, index);
+}
+
+function expandEarlyIncludePath(
+  spec: string,
+  fromFile: string,
+  homeDirectory: string,
+  joinPath: JoinPath,
+): string {
+  const trimmed = spec.trim();
+  const expanded =
+    trimmed === "~"
+      ? homeDirectory
+      : trimmed.startsWith("~/") || trimmed.startsWith("~\\")
+        ? joinPath(homeDirectory, trimmed.slice(2))
+        : trimmed;
+  if (expanded.startsWith("/") || /^[A-Za-z]:[\\/]/.test(expanded)) return expanded;
+  return joinPath(parentPath(fromFile), expanded);
+}
+
+function readEarlyDesktopSettingsRecord(input: EarlyDesktopSettingsInput): Record<string, unknown> {
+  const jsonPath = resolveEarlyDesktopSettingsPath(input);
+  const tomlPath = jsonPath.replace(/\.json$/i, ".toml");
+  const tryParse = (filePath: string, format: "json" | "toml") => {
+    try {
+      const parsed = parseSettingsDocument(input.readFileString(filePath), format, filePath);
+      return Result.isSuccess(parsed) ? { filePath, document: parsed.success } : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
+  const loadFile = (filePath: string, stack: ReadonlyArray<string>): Record<string, unknown> => {
+    if (stack.includes(filePath) || stack.length >= 8) return {};
+    const parsed =
+      tryParse(filePath, filePath.toLowerCase().endsWith(".toml") ? "toml" : "json") ??
+      tryParse(filePath.replace(/\.json$/i, ".toml"), "toml");
+    if (parsed === undefined) return {};
+    let included: Record<string, unknown> = {};
+    for (const spec of parsed.document.directives.include) {
+      included = mergeSettingsLayers(
+        included,
+        loadFile(
+          expandEarlyIncludePath(spec, parsed.filePath, input.homeDirectory, input.joinPath),
+          [...stack, parsed.filePath],
+        ),
+      );
+    }
+    return applySettingsDocument(included, parsed.document.overlay, parsed.document.directives);
+  };
+
+  const root = tryParse(jsonPath, "json") ?? tryParse(tomlPath, "toml");
+  if (root === undefined) return {};
+  return loadFile(root.filePath, []);
+}
+
 export function resolveEarlyLinuxPasswordStorePreference(
   input: EarlyDesktopSettingsInput,
 ): LinuxPasswordStorePreference {
-  const settingsPath = resolveEarlyDesktopSettingsPath(input);
   try {
-    const parsed = decodeEarlyDesktopSettingsJson(input.readFileString(settingsPath));
+    const parsed = decodeEarlyDesktopSettingsUnknown(readEarlyDesktopSettingsRecord(input));
     return normalizeLinuxPasswordStorePreference(parsed.linuxPasswordStore);
   } catch {
     return DEFAULT_LINUX_PASSWORD_STORE;

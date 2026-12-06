@@ -25,6 +25,23 @@ describe("DesktopEarlyElectronStartup", () => {
     assert.equal(preference, "kwallet6");
   });
 
+  it("reads a toml desktop settings file when json is absent", () => {
+    const preference = resolveEarlyLinuxPasswordStorePreference({
+      env: { T3CODE_HOME: "/home/user/.t3-test" },
+      homeDirectory: "/home/user",
+      joinPath,
+      readFileString: (path) => {
+        if (path.endsWith("desktop-settings.json")) {
+          throw new Error("missing json");
+        }
+        assert.equal(path, "/home/user/.t3-test/userdata/desktop-settings.toml");
+        return `linuxPasswordStore = "kwallet6"\n`;
+      },
+    });
+
+    assert.equal(preference, "kwallet6");
+  });
+
   it("falls back to auto when the early settings document is missing or invalid", () => {
     const preference = resolveEarlyLinuxPasswordStorePreference({
       env: {},

@@ -3,8 +3,11 @@
 Botwrangler can add MCP servers to the agent sessions on an environment and hide skills from its
 agents. Add, edit and remove servers in **Settings → Tools**, or ask an agent to add one: it asks you
 for any key in a private card. Either way, a value marked **Secret** goes to Botwrangler's secret store,
-never into settings.json. You can also edit the environment's `<t3-home>/userdata/settings.json`
-(`~/.botwrangler/userdata/settings.json` by default) yourself. Botwrangler reads the file as soon as it's saved.
+<<<<<<< HEAD
+never into settings.json. You can also edit the environment's `<t3-home>/userdata/settings.json` or
+`settings.toml` (`~/.botwrangler/userdata/settings.json` by default) yourself. Botwrangler reads the
+file as soon as it's saved. Split a shared file from machine-local values with `include`; see
+[Settings files](./settings-files.md).
 Agent sessions get the change when they next start.
 
 **Found in your agents** in Settings → Tools lists the servers Claude, Codex, Grok Build, Kiro,
@@ -13,8 +16,8 @@ into Botwrangler's list, so every agent gets it. `${NAME}` references come along
 written into the agent's config don't, so the form asks for them again. Botwrangler never changes those
 files. A server that signs in with OAuth needs signing in again in Botwrangler.
 
-If the file isn't valid JSON or holds a value Botwrangler can't read, Botwrangler runs on default settings
-until the file is fixed. The server log says what it couldn't read.
+If the file isn't valid JSON or TOML, or holds a value Botwrangler can't read, Botwrangler runs on default
+settings until the file is fixed. The server log says what it couldn't read.
 
 ## MCP servers
 

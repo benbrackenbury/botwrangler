@@ -6,7 +6,8 @@ import {
   type SignalExport,
 } from "@t3tools/shared/observability";
 import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
-import { parsePersistedServerObservabilitySettings } from "@t3tools/shared/serverSettings";
+import { persistedObservabilitySettingsFromUnknown } from "@t3tools/shared/serverSettings";
+import { loadSettingsDocument } from "@t3tools/shared/settingsDocument";
 import { DesktopBackendBootstrap, PortSchema } from "@t3tools/contracts";
 import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
@@ -253,14 +254,13 @@ const resolveOptionPrecedence = <Value>(
 ): Option.Option<Value> => Option.firstSomeOf(values);
 
 const loadPersistedObservabilitySettings = Effect.fn(function* (settingsPath: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const exists = yield* fs.exists(settingsPath).pipe(Effect.orElseSucceed(() => false));
-  if (!exists) {
+  const loaded = yield* loadSettingsDocument(settingsPath).pipe(
+    Effect.orElseSucceed(() => undefined),
+  );
+  if (loaded === undefined) {
     return { otlpTracesUrl: undefined, otlpMetricsUrl: undefined, otlpLogsUrl: undefined };
   }
-
-  const raw = yield* fs.readFileString(settingsPath).pipe(Effect.orElseSucceed(() => ""));
-  return parsePersistedServerObservabilitySettings(raw);
+  return persistedObservabilitySettingsFromUnknown(loaded.merged);
 });
 
 export const normalizeServerCwdArgument = Effect.fn("config.normalizeServerCwdArgument")(function* (

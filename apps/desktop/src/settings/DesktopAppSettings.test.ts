@@ -354,4 +354,38 @@ describe("DesktopSettings", () => {
       }),
     ),
   );
+
+  it.effect("loads toml desktop settings and keeps included files unchanged", () =>
+    withSettings(
+      Effect.gen(function* () {
+        const environment = yield* DesktopEnvironment.DesktopEnvironment;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const settings = yield* DesktopAppSettings.DesktopAppSettings;
+        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        const globalPath = `${environment.stateDir}/global-desktop.toml`;
+        const localPath = environment.desktopSettingsPath.replace(/\.json$/i, ".toml");
+        yield* fileSystem.writeFileString(
+          globalPath,
+          `serverExposureMode = "network-accessible"\n`,
+        );
+        yield* fileSystem.writeFileString(
+          localPath,
+          `include = "./global-desktop.toml"\nmainWindowMaximized = true\n`,
+        );
+
+        const loaded = yield* settings.load;
+        assert.equal(loaded.serverExposureMode, "network-accessible");
+        yield* settings.setUpdateChannel("nightly");
+        assert.equal(
+          yield* fileSystem.readFileString(globalPath),
+          `serverExposureMode = "network-accessible"\n`,
+        );
+        const local = yield* fileSystem.readFileString(localPath);
+        assert.include(local, `include = "./global-desktop.toml"`);
+        assert.include(local, `updateChannel = "nightly"`);
+        assert.notInclude(local, "network-accessible");
+        assert.equal((yield* settings.get).serverExposureMode, "network-accessible");
+      }),
+    ),
+  );
 });

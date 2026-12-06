@@ -1,6 +1,7 @@
 import * as NodeOS from "node:os";
 
-import { parsePersistedServerObservabilitySettings } from "@t3tools/shared/serverSettings";
+import { persistedObservabilitySettingsFromUnknown } from "@t3tools/shared/serverSettings";
+import { loadSettingsDocument } from "@t3tools/shared/settingsDocument";
 import { currentDesktopBootstrapToken } from "@t3tools/shared/desktopBootstrapToken";
 import {
   DESKTOP_READINESS_CHALLENGE_PARAM,
@@ -17,6 +18,7 @@ import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
@@ -158,10 +160,7 @@ const mergeWslEnv = (
   return parts.length > 0 ? parts.join(":") : undefined;
 };
 
-const logBackendObservabilitySettingsReadFailure = (
-  settingsPath: string,
-  cause: PlatformError.PlatformError,
-) => {
+const logBackendObservabilitySettingsReadFailure = (settingsPath: string, cause: unknown) => {
   const error = new DesktopBackendObservabilitySettingsReadError({ settingsPath, cause });
   return Effect.logWarning(error).pipe(
     Effect.annotateLogs({
@@ -210,24 +209,18 @@ const resolveResourceMonitorPath = Effect.fn(
 });
 
 const readPersistedBackendObservabilitySettings = Effect.gen(function* () {
-  const fileSystem = yield* FileSystem.FileSystem;
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
-  const raw = yield* fileSystem.readFileString(environment.serverSettingsPath).pipe(
-    Effect.asSome,
-    Effect.catchTags({
-      PlatformError: (cause) =>
-        cause.reason._tag === "NotFound"
-          ? Effect.succeedNone
-          : logBackendObservabilitySettingsReadFailure(environment.serverSettingsPath, cause).pipe(
-              Effect.as(Option.none()),
-            ),
-    }),
+  const loaded = yield* loadSettingsDocument(environment.serverSettingsPath).pipe(
+    Effect.catch((cause) =>
+      logBackendObservabilitySettingsReadFailure(environment.serverSettingsPath, cause).pipe(
+        Effect.as(undefined),
+      ),
+    ),
   );
-  if (Option.isNone(raw)) {
+  if (loaded === undefined) {
     return emptyBackendObservabilitySettings;
   }
-
-  const parsed = parsePersistedServerObservabilitySettings(raw.value);
+  const parsed = persistedObservabilitySettingsFromUnknown(loaded.merged);
   return {
     otlpTracesUrl: Option.fromNullishOr(parsed.otlpTracesUrl),
     otlpMetricsUrl: Option.fromNullishOr(parsed.otlpMetricsUrl),
@@ -782,6 +775,7 @@ export const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const shellEnvironment = yield* DesktopShellEnvironment.DesktopShellEnvironment;
   const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
   const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
   const wslEnvironment = yield* DesktopWslEnvironment.DesktopWslEnvironment;
   const wslServerTree = yield* DesktopWslServerTree.DesktopWslServerTree;
@@ -835,6 +829,7 @@ export const make = Effect.gen(function* () {
     ).pipe(Effect.provideService(Mac.Mac, mac));
     const observabilitySettings = yield* readBackendObservabilitySettings.pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
       Effect.provideService(DesktopEnvironment.DesktopEnvironment, environment),
     );
     return {

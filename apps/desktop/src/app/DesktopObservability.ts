@@ -11,9 +11,10 @@ import * as SharedObservability from "@t3tools/shared/observability";
 import * as OtelEnvironment from "@t3tools/shared/otelEnvironment";
 import { releaseChannelOf, releaseResourceAttributes } from "@t3tools/shared/releaseResource";
 import {
-  parsePersistedServerObservabilitySettings,
+  persistedObservabilitySettingsFromUnknown,
   type PersistedServerObservabilitySettings,
 } from "@t3tools/shared/serverSettings";
+import { loadSettingsDocument } from "@t3tools/shared/settingsDocument";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -370,17 +371,14 @@ const noPersistedObservabilitySettings: PersistedServerObservabilitySettings = {
   otlpLogsUrl: undefined,
 };
 
-const readPersistedObservabilitySettings: Effect.Effect<
-  PersistedServerObservabilitySettings,
-  never,
-  FileSystem.FileSystem | DesktopEnvironment.DesktopEnvironment
-> = Effect.gen(function* () {
-  const fileSystem = yield* FileSystem.FileSystem;
+const readPersistedObservabilitySettings = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
-  const raw = yield* fileSystem.readFileString(environment.serverSettingsPath).pipe(Effect.option);
-  return Option.isNone(raw)
+  const loaded = yield* loadSettingsDocument(environment.serverSettingsPath).pipe(
+    Effect.orElseSucceed(() => undefined),
+  );
+  return loaded === undefined
     ? noPersistedObservabilitySettings
-    : parsePersistedServerObservabilitySettings(raw.value);
+    : persistedObservabilitySettingsFromUnknown(loaded.merged);
 });
 
 const resolveOtlpEndpoints = Effect.gen(function* () {

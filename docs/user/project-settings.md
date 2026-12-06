@@ -1,6 +1,6 @@
 # Settings and project overrides
 
-Botwrangler separates **device preferences** (saved locally per browser/device, like Appearance and Confirmations) from **server settings** (stored on each environment, like Threads, Worktrees, and Source control).
+Botwrangler separates **device preferences** (saved locally per browser/device, like Appearance and Confirmations) from **server settings** (stored on each environment, like Threads, Worktrees, and Source control). Both can be edited in Settings or in [JSON/TOML files](./settings-files.md) on disk.
 
 ## Scope and inheritance
 

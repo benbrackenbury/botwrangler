@@ -5,17 +5,32 @@ import {
   type DesktopUpdateChannel,
 } from "@t3tools/contracts";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
+import {
+  encodeSettingsDocumentWrite,
+  isPlainRecord,
+  loadSettingsDocument,
+  resolveSettingsDocumentPath,
+  settingsDocumentCandidates,
+  settingsDocumentIncludeWatchPaths,
+  settingsDocumentNeedsOverlayWrite,
+} from "@t3tools/shared/settingsDocument";
 import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Deferred from "effect/Deferred";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
+import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
+import * as Scope from "effect/Scope";
+import * as Stream from "effect/Stream";
 import * as SynchronizedRef from "effect/SynchronizedRef";
 
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
@@ -115,7 +130,7 @@ type DesktopSettingsDocument = typeof DesktopSettingsDocument.Type;
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
 const DesktopSettingsJson = fromLenientJson(DesktopSettingsDocument);
-const decodeDesktopSettingsJson = Schema.decodeEffect(DesktopSettingsJson);
+const decodeDesktopSettingsDocument = Schema.decodeUnknownEffect(DesktopSettingsDocument);
 const encodeDesktopSettingsJson = Schema.encodeEffect(DesktopSettingsJson);
 const decodeDesktopWindowBounds = Schema.decodeUnknownOption(DesktopWindowBoundsSchema);
 const desktopWindowBoundsEquivalence = Schema.toEquivalence(DesktopWindowBoundsSchema);
@@ -387,30 +402,38 @@ function applyWslWindowsFallback(settings: DesktopSettings): DesktopSettings {
 }
 
 // Fails only when the file may exist but could not be read; a missing file means defaults.
-function readSettings(
-  fileSystem: FileSystem.FileSystem,
-  settingsPath: string,
-  appVersion: string,
-): Effect.Effect<DesktopSettings, PlatformError.PlatformError> {
+function readSettings(settingsPath: string, appVersion: string) {
   const defaultSettings = resolveDefaultDesktopSettings(appVersion);
 
-  return fileSystem.readFileString(settingsPath).pipe(
-    Effect.asSome,
-    Effect.catchIf(
-      (cause) => cause.reason._tag === "NotFound",
-      () => Effect.succeed(Option.none<string>()),
-    ),
-    Effect.flatMap(
-      Option.match({
-        onNone: () => Effect.succeed(defaultSettings),
-        onSome: (raw) =>
-          decodeDesktopSettingsJson(raw).pipe(
-            Effect.map((parsed) => normalizeDesktopSettingsDocument(parsed, appVersion)),
-            Effect.orElseSucceed(() => defaultSettings),
-          ),
-      }),
-    ),
-  );
+  return Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const rootPath = yield* resolveSettingsDocumentPath(settingsPath).pipe(
+      Effect.mapError((error) =>
+        PlatformError.systemError({
+          _tag: "Unknown",
+          module: "FileSystem",
+          method: error.operation === "read" ? "readFileString" : "decode",
+          pathOrDescriptor: error.path,
+        }),
+      ),
+    );
+    const exists = yield* fileSystem.exists(rootPath);
+    if (!exists) return defaultSettings;
+    const loaded = yield* loadSettingsDocument(settingsPath).pipe(
+      Effect.mapError((error) =>
+        PlatformError.systemError({
+          _tag: "Unknown",
+          module: "FileSystem",
+          method: error.operation === "read" ? "readFileString" : "decode",
+          pathOrDescriptor: error.path,
+        }),
+      ),
+    );
+    return yield* decodeDesktopSettingsDocument(loaded.merged).pipe(
+      Effect.map((parsed) => normalizeDesktopSettingsDocument(parsed, appVersion)),
+      Effect.orElseSucceed(() => defaultSettings),
+    );
+  });
 }
 
 const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (input: {
@@ -421,7 +444,54 @@ const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (inp
   readonly defaultSettings: DesktopSettings;
   readonly suffix: string;
 }): Effect.fn.Return<void, DesktopSettingsWriteError> {
-  const targetPath = yield* resolveSymlinkTarget(input.settingsPath).pipe(
+  const provideFiles = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(
+      Effect.provideService(FileSystem.FileSystem, input.fileSystem),
+      Effect.provideService(Path.Path, input.path),
+    );
+  const document = toDesktopSettingsDocument(input.settings, input.defaultSettings);
+  const loaded = yield* provideFiles(
+    loadSettingsDocument(input.settingsPath).pipe(
+      Effect.mapError(
+        (cause) =>
+          new DesktopSettingsWriteError({
+            operation: "encode-document",
+            path: cause.path,
+            cause,
+          }),
+      ),
+    ),
+  );
+  const encoded = settingsDocumentNeedsOverlayWrite(loaded)
+    ? (yield* Effect.fromResult(
+        encodeSettingsDocumentWrite({
+          loaded,
+          desired: isPlainRecord(document) ? document : {},
+        }),
+      ).pipe(
+        Effect.mapError(
+          (cause) =>
+            new DesktopSettingsWriteError({
+              operation: "encode-document",
+              path: input.settingsPath,
+              cause,
+            }),
+        ),
+      )).contents
+    : `${yield* encodeDesktopSettingsJson(document).pipe(
+        Effect.mapError(
+          (cause) =>
+            new DesktopSettingsWriteError({
+              operation: "encode-document",
+              path: input.settingsPath,
+              cause,
+            }),
+        ),
+      )}\n`;
+  const configuredPath = settingsDocumentNeedsOverlayWrite(loaded)
+    ? loaded.rootPath
+    : input.settingsPath;
+  const targetPath = yield* resolveSymlinkTarget(configuredPath).pipe(
     Effect.provideService(FileSystem.FileSystem, input.fileSystem),
     Effect.provideService(Path.Path, input.path),
     Effect.mapError(
@@ -435,18 +505,6 @@ const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (inp
   );
   const directory = input.path.dirname(targetPath);
   const tempPath = `${targetPath}.${process.pid}.${input.suffix}.tmp`;
-  const encoded = yield* encodeDesktopSettingsJson(
-    toDesktopSettingsDocument(input.settings, input.defaultSettings),
-  ).pipe(
-    Effect.mapError(
-      (cause) =>
-        new DesktopSettingsWriteError({
-          operation: "encode-document",
-          path: input.settingsPath,
-          cause,
-        }),
-    ),
-  );
   yield* input.fileSystem.makeDirectory(directory, { recursive: true }).pipe(
     Effect.mapError(
       (cause) =>
@@ -458,16 +516,18 @@ const writeSettings = Effect.fn("desktop.settings.writeSettings")(function* (inp
     ),
   );
   yield* Effect.gen(function* () {
-    yield* input.fileSystem.writeFileString(tempPath, `${encoded}\n`).pipe(
-      Effect.mapError(
-        (cause) =>
-          new DesktopSettingsWriteError({
-            operation: "write-temporary-file",
-            path: tempPath,
-            cause,
-          }),
-      ),
-    );
+    yield* input.fileSystem
+      .writeFileString(tempPath, encoded.endsWith("\n") ? encoded : `${encoded}\n`)
+      .pipe(
+        Effect.mapError(
+          (cause) =>
+            new DesktopSettingsWriteError({
+              operation: "write-temporary-file",
+              path: tempPath,
+              cause,
+            }),
+        ),
+      );
     yield* input.fileSystem.rename(tempPath, targetPath).pipe(
       Effect.mapError(
         (cause) =>
@@ -528,27 +588,103 @@ export const make = Effect.gen(function* () {
       );
     });
 
+  const provideFiles = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
+
+  const loadFromDisk = provideFiles(
+    readSettings(environment.desktopSettingsPath, environment.appVersion),
+  ).pipe(
+    Effect.catch((cause) =>
+      Effect.logWarning(
+        "Could not read desktop settings; using defaults without saving changes.",
+        cause,
+      ).pipe(
+        Effect.annotateLogs({ settingsPath: environment.desktopSettingsPath }),
+        Effect.andThen(Ref.set(persistenceEnabled, false)),
+        Effect.as(resolveDefaultDesktopSettings(environment.appVersion)),
+      ),
+    ),
+  );
+
+  const watcherScope = yield* Scope.make("sequential");
+  yield* Effect.addFinalizer(() => Scope.close(watcherScope, Exit.void));
+  yield* Effect.gen(function* () {
+    const ready = yield* Deferred.make<void>();
+    const includeKeyPubSub = yield* PubSub.unbounded<string>();
+    const [jsonPath, tomlPath] = settingsDocumentCandidates(environment.desktopSettingsPath, path);
+    const names = new Set([path.basename(jsonPath), path.basename(tomlPath)]);
+    const markReady = () => Deferred.doneUnsafe(ready, Exit.void);
+    const watchFile = (filePath: string, fileReady: Deferred.Deferred<void>) => {
+      const directory = path.dirname(filePath);
+      const fileNames = new Set(
+        settingsDocumentCandidates(filePath, path).map((candidate) => path.basename(candidate)),
+      );
+      const mark = () => Deferred.doneUnsafe(fileReady, Exit.void);
+      return fileSystem.watch(directory, { onReady: mark }).pipe(
+        Stream.filter(
+          (event) => fileNames.has(event.path) || fileNames.has(path.basename(event.path)),
+        ),
+        Stream.as(undefined),
+        Stream.ensuring(Effect.sync(mark)),
+        Stream.ignoreCause({ log: true }),
+      );
+    };
+    const reload = loadFromDisk.pipe(
+      Effect.tap((settings) => SynchronizedRef.set(settingsRef, settings)),
+      Effect.tap(() =>
+        provideFiles(loadSettingsDocument(environment.desktopSettingsPath)).pipe(
+          Effect.flatMap((loaded) =>
+            PubSub.publish(
+              includeKeyPubSub,
+              [...loaded.files]
+                .map((file) => path.resolve(file))
+                .sort()
+                .join("\0"),
+            ),
+          ),
+          Effect.catch(() => PubSub.publish(includeKeyPubSub, "")),
+        ),
+      ),
+      Effect.ignoreCause({ log: true }),
+    );
+    const rootEvents = fileSystem
+      .watch(path.dirname(environment.desktopSettingsPath), { onReady: markReady })
+      .pipe(
+        Stream.filter((event) => names.has(event.path) || names.has(path.basename(event.path))),
+        Stream.as(undefined),
+        Stream.ensuring(Effect.sync(markReady)),
+        Stream.ignoreCause({ log: true }),
+      );
+    const includeEvents = Stream.fromPubSub(includeKeyPubSub).pipe(
+      Stream.changes,
+      Stream.map((key) => (key.length === 0 ? [] : key.split("\0"))),
+      Stream.switchMap((files) => {
+        const extras = settingsDocumentIncludeWatchPaths(
+          environment.desktopSettingsPath,
+          files,
+          path,
+        );
+        if (extras.length === 0) return Stream.never;
+        return extras
+          .map((file) => watchFile(file, Deferred.makeUnsafe<void>()))
+          .reduce((left, right) => Stream.merge(left, right));
+      }),
+    );
+    yield* Stream.merge(rootEvents, includeEvents).pipe(
+      Stream.debounce(Duration.millis(100)),
+      Stream.runForEach(() => reload),
+    );
+  }).pipe(Effect.scoped, Effect.ignoreCause({ log: true }), Effect.forkIn(watcherScope));
+
   return DesktopAppSettings.of({
     get: SynchronizedRef.get(settingsRef),
-    load: Effect.gen(function* () {
-      const settings = yield* readSettings(
-        fileSystem,
-        environment.desktopSettingsPath,
-        environment.appVersion,
-      ).pipe(
-        Effect.catch((cause) =>
-          Effect.logWarning(
-            "Could not read desktop settings; using defaults without saving changes.",
-            cause,
-          ).pipe(
-            Effect.annotateLogs({ settingsPath: environment.desktopSettingsPath }),
-            Effect.andThen(Ref.set(persistenceEnabled, false)),
-            Effect.as(resolveDefaultDesktopSettings(environment.appVersion)),
-          ),
-        ),
-      );
-      return yield* SynchronizedRef.setAndGet(settingsRef, settings);
-    }).pipe(Effect.withSpan("desktop.settings.load")),
+    load: loadFromDisk.pipe(
+      Effect.flatMap((settings) => SynchronizedRef.setAndGet(settingsRef, settings)),
+      Effect.withSpan("desktop.settings.load"),
+    ),
     setMainWindowBounds: Effect.fn("desktop.settings.setMainWindowBounds")(
       function* (bounds, isMaximized) {
         yield* Effect.annotateCurrentSpan({

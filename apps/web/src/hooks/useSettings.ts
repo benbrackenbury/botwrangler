@@ -157,9 +157,21 @@ async function hydrateClientSettings(): Promise<void> {
       if (persistedSettings) {
         replaceClientSettingsSnapshot({ ...DEFAULT_CLIENT_SETTINGS, ...persistedSettings });
       }
-      unsubscribeOtherTabClientSettings ??= subscribeBrowserClientSettingsWrites(
-        refreshClientSettingsFromOtherTab,
-      );
+      unsubscribeOtherTabClientSettings ??=
+        typeof window !== "undefined" && window.desktopBridge?.onClientSettingsChange !== undefined
+          ? window.desktopBridge.onClientSettingsChange((settings) => {
+              void enqueueClientSettingsPersistence(async () => {
+                if (settings) {
+                  replaceClientSettingsSnapshot({ ...DEFAULT_CLIENT_SETTINGS, ...settings });
+                }
+              }).catch((error) => {
+                console.error(`${CLIENT_SETTINGS_PERSISTENCE_ERROR_SCOPE} refresh failed`, {
+                  operation: "refresh",
+                  ...safeErrorLogAttributes(error),
+                });
+              });
+            })
+          : subscribeBrowserClientSettingsWrites(refreshClientSettingsFromOtherTab);
       setClientSettingsHydrationStatus("ready");
     } catch (error) {
       if (hydrationGeneration === clientSettingsHydrationGeneration) {

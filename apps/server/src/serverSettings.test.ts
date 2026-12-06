@@ -2244,6 +2244,54 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         });
       }).pipe(Effect.provide(layerServerSettings(policy))),
     );
+
+    it.effect("reads a toml settings file when json is absent", () =>
+      Effect.gen(function* () {
+        const config = yield* ServerConfig.ServerConfig;
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const service = yield* ServerSettingsModule.ServerSettingsService;
+        yield* fs.makeDirectory(path.dirname(config.settingsPath), { recursive: true });
+        yield* fs.writeFileString(
+          config.settingsPath.replace(/\.json$/i, ".toml"),
+          `environmentName = "Office"\nworkflowsEnabled = true\n`,
+        );
+        const settings = yield* service.getSettings;
+        assert.equal(settings.environmentName, "Office");
+        assert.isTrue(settings.workflowsEnabled);
+      }).pipe(Effect.provide(layerServerSettings())),
+    );
+
+    it.effect("writes only the local overlay when settings include another file", () =>
+      Effect.gen(function* () {
+        const config = yield* ServerConfig.ServerConfig;
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const service = yield* ServerSettingsModule.ServerSettingsService;
+        const globalPath = path.join(path.dirname(config.settingsPath), "global.toml");
+        yield* fs.makeDirectory(path.dirname(config.settingsPath), { recursive: true });
+        yield* fs.writeFileString(
+          globalPath,
+          `workflowsEnabled = true\nenvironmentName = "Shared"\n`,
+        );
+        yield* fs.writeFileString(
+          config.settingsPath,
+          `${JSON.stringify({ include: "./global.toml", environmentName: "Office" }, null, 2)}\n`,
+        );
+        const settings = yield* service.getSettings;
+        assert.isTrue(settings.workflowsEnabled);
+        assert.equal(settings.environmentName, "Office");
+        yield* service.updateSettings({ environmentName: "Studio" });
+        assert.equal(
+          yield* fs.readFileString(globalPath),
+          `workflowsEnabled = true\nenvironmentName = "Shared"\n`,
+        );
+        const local = JSON.parse(yield* fs.readFileString(config.settingsPath));
+        assert.equal(local.include, "./global.toml");
+        assert.equal(local.environmentName, "Studio");
+        assert.isUndefined(local.workflowsEnabled);
+      }).pipe(Effect.provide(layerServerSettings())),
+    );
   },
 );
 

@@ -7,8 +7,6 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PlatformError from "effect/PlatformError";
-import * as Schema from "effect/Schema";
-
 import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopClientSettings from "./DesktopClientSettings.ts";
@@ -200,12 +198,57 @@ describe("DesktopClientSettings", () => {
           assert.instanceOf(error, DesktopClientSettings.DesktopClientSettingsReadError);
           assert.equal(error.operation, "decode-document");
           assert.equal(error.path, environment.clientSettingsPath);
-          assert.instanceOf(error.cause, Schema.SchemaError);
           assert.equal(
             yield* fileSystem.readFileString(environment.clientSettingsPath),
             document.contents,
           );
         }),
       ),
+  );
+
+  it.effect("loads toml client settings and writes only local overlays", () =>
+    withClientSettings(
+      Effect.gen(function* () {
+        const environment = yield* DesktopEnvironment.DesktopEnvironment;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const settings = yield* DesktopClientSettings.DesktopClientSettings;
+        yield* fileSystem.makeDirectory(environment.stateDir, { recursive: true });
+        const globalPath = `${environment.stateDir}/global-client.toml`;
+        const localPath = environment.clientSettingsPath.replace(/\.json$/i, ".toml");
+        yield* fileSystem.writeFileString(
+          globalPath,
+          `wordWrap = false\ntimestampFormat = "12-hour"\n`,
+        );
+        yield* fileSystem.writeFileString(
+          localPath,
+          `include = "./global-client.toml"\nwordWrap = true\n`,
+        );
+
+        const loaded = yield* settings.get;
+        assert.isTrue(Option.isSome(loaded));
+        if (Option.isSome(loaded)) {
+          assert.equal(loaded.value.wordWrap, true);
+          assert.equal(loaded.value.timestampFormat, "12-hour");
+        }
+
+        yield* settings.set({
+          ...clientSettings,
+          wordWrap: true,
+          timestampFormat: "24-hour",
+        });
+        assert.equal(
+          yield* fileSystem.readFileString(globalPath),
+          `wordWrap = false\ntimestampFormat = "12-hour"\n`,
+        );
+        const local = yield* fileSystem.readFileString(localPath);
+        assert.include(local, `include = "./global-client.toml"`);
+        const reloaded = yield* settings.get;
+        assert.isTrue(Option.isSome(reloaded));
+        if (Option.isSome(reloaded)) {
+          assert.equal(reloaded.value.wordWrap, true);
+          assert.equal(reloaded.value.timestampFormat, "24-hour");
+        }
+      }),
+    ),
   );
 });

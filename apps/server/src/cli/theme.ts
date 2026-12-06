@@ -9,7 +9,7 @@ import {
   EnvironmentThemeId,
   environmentThemeFileHasColors,
 } from "@t3tools/contracts";
-import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
+import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
 import { BUILT_IN_THEME_IDS, UNPUBLISHABLE_THEME_IDS } from "@t3tools/shared/themePalettes";
 import * as Config from "effect/Config";
 import * as Console from "effect/Console";
@@ -23,6 +23,12 @@ import { Argument, Command, Flag } from "effect/cli";
 
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import {
+  encodeSettingsDocumentWrite,
+  isPlainRecord,
+  loadSettingsDocument,
+  settingsDocumentNeedsOverlayWrite,
+} from "@t3tools/shared/settingsDocument";
 import * as ServerConfig from "../config.ts";
 import {
   acquireThemePublishLock,
@@ -36,7 +42,6 @@ import { isProcessAlive, readPersistedServerRuntimeState } from "../serverRuntim
 import { baseDirFlag } from "./config.ts";
 
 const SparseSettings = Schema.Record(Schema.String, Schema.Unknown);
-const decodeSettingsJson = Schema.decodeUnknownEffect(fromLenientJson(SparseSettings));
 const encodeSettingsJson = Schema.encodeEffect(fromJsonStringPretty(SparseSettings));
 const decodeThemeFileJsonExit = Schema.decodeUnknownExit(
   Schema.fromJsonString(EnvironmentThemeFile),
@@ -58,7 +63,7 @@ export class ThemeSettingsMalformedError extends Schema.TaggedError<ThemeSetting
   { settingsPath: Schema.String, cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return `${this.settingsPath} is not a JSON object. Fix or remove it, then run this again.`;
+    return `${this.settingsPath} is not a settings object. Fix or remove it, then run this again.`;
   }
 }
 
@@ -219,20 +224,25 @@ export const resolveSettingsPaths = Effect.fn(function* (explicitBaseDir: Option
 /** Propagate read errors to avoid overwriting unread settings with a sparse file. */
 export const readSettingsObject = Effect.fn(function* (settingsPath: string) {
   const fs = yield* FileSystem.FileSystem;
+  const loaded = yield* loadSettingsDocument(settingsPath).pipe(
+    Effect.mapError((cause) =>
+      cause.operation === "parse"
+        ? new ThemeSettingsMalformedError({ settingsPath, cause })
+        : new ThemeSettingsUnreadableError({ settingsPath, cause }),
+    ),
+  );
   const exists = yield* fs
-    .exists(settingsPath)
+    .exists(loaded.rootPath)
     .pipe(Effect.mapError((cause) => new ThemeSettingsUnreadableError({ settingsPath, cause })));
-  if (!exists) return { raw: "", settings: {} };
+  if (!exists) return { raw: "", settings: {}, rootPath: loaded.rootPath, loaded };
 
   const raw = yield* fs
-    .readFileString(settingsPath)
+    .readFileString(loaded.rootPath)
     .pipe(Effect.mapError((cause) => new ThemeSettingsUnreadableError({ settingsPath, cause })));
-  if (raw.trim().length === 0) return { raw, settings: {} };
-
-  const settings = yield* decodeSettingsJson(raw).pipe(
-    Effect.mapError((cause) => new ThemeSettingsMalformedError({ settingsPath, cause })),
-  );
-  return { raw, settings };
+  if (raw.trim().length === 0) {
+    return { raw, settings: loaded.merged, rootPath: loaded.rootPath, loaded };
+  }
+  return { raw, settings: loaded.merged, rootPath: loaded.rootPath, loaded };
 });
 
 /** The server's in-process semaphore cannot serialize writes from this process. */
@@ -246,9 +256,20 @@ export const updateSettingsFile = Effect.fn(function* (
   const fs = yield* FileSystem.FileSystem;
 
   for (let attempt = 1; ; attempt++) {
-    const { raw, settings } = yield* readSettingsObject(settingsPath);
-    const contents = yield* encodeSettingsJson(update(settings));
-    const current = yield* fs.readFileString(settingsPath).pipe(Effect.orElseSucceed(() => ""));
+    const { raw, settings, rootPath, loaded } = yield* readSettingsObject(settingsPath);
+    const next = update(settings);
+    const encoded = settingsDocumentNeedsOverlayWrite(loaded)
+      ? yield* Effect.fromResult(
+          encodeSettingsDocumentWrite({
+            loaded,
+            desired: isPlainRecord(next) ? next : {},
+          }),
+        ).pipe(Effect.mapError((cause) => new ThemeSettingsWriteError({ settingsPath, cause })))
+      : {
+          path: rootPath,
+          contents: `${yield* encodeSettingsJson(next)}\n`,
+        };
+    const current = yield* fs.readFileString(rootPath).pipe(Effect.orElseSucceed(() => ""));
     if (current !== raw) {
       if (attempt >= CONCURRENT_WRITE_ATTEMPTS) {
         return yield* new ThemeSettingsBusyError({
@@ -260,8 +281,8 @@ export const updateSettingsFile = Effect.fn(function* (
     }
 
     yield* writeFileStringAtomically({
-      filePath: settingsPath,
-      contents: `${contents}\n`,
+      filePath: encoded.path,
+      contents: encoded.contents.endsWith("\n") ? encoded.contents : `${encoded.contents}\n`,
     }).pipe(Effect.mapError((cause) => new ThemeSettingsWriteError({ settingsPath, cause })));
     return;
   }

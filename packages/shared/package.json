@@ -171,6 +171,10 @@
       "types": "./src/schemaYaml.ts",
       "import": "./src/schemaYaml.ts"
     },
+    "./settingsDocument": {
+      "types": "./src/settingsDocument.ts",
+      "import": "./src/settingsDocument.ts"
+    },
     "./grepOutput": {
       "types": "./src/grepOutput.ts",
       "import": "./src/grepOutput.ts"
@@ -768,6 +772,7 @@
     "remark-math": "6.0.0",
     "remark-parse": "catalog:",
     "remark-rehype": "catalog:",
+    "smol-toml": "1.9.1",
     "unified": "catalog:",
     "yaml": "catalog:"
   },
