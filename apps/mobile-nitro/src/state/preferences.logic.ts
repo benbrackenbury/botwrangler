@@ -314,7 +314,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   pullRequestMergeMethod: null,
   pullRequestSavedViews: [],
   issueSavedViews: [],
-  workingShelfEnabled: true,
+  workingShelfEnabled: false,
   boringSidebarEnabled: false,
   useLastProjectForNewThreads: true,
   lastThreadProject: null,
